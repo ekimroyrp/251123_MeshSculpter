@@ -96,7 +96,7 @@ function getFalloffRatio() {
 }
 
 const state = {
-  resolution: 20,
+  resolution: 10,
   brush: "sculpt",
   direction: 1, // 1 = add, -1 = subtract
   strength: displayToStrength(parseFloat(ui.strength.value)),
@@ -539,6 +539,10 @@ function applySubdivision() {
 
 function applyUndivide() {
   if (!sculptMesh) return;
+  const faces = sculptMesh.geometry.index
+    ? sculptMesh.geometry.index.count / 3
+    : sculptMesh.geometry.attributes.position.count / 3;
+  if (faces <= 2500) return;
   // Prefer restoring a prior coarser snapshot to keep uniform triangulation.
   const coarser = findCoarserSnapshot();
   if (coarser) {
