@@ -187,7 +187,7 @@ function updateOverlay(hit) {
   overlayCircle.style.opacity = "1";
 }
 
-function applySculpt(worldPoint) {
+function applySculpt(worldPoint, strengthOverride) {
   const geometry = sculptMesh.geometry;
   const position = geometry.attributes.position;
   const normals = geometry.attributes.normal;
@@ -196,7 +196,7 @@ function applySculpt(worldPoint) {
   sculptMesh.worldToLocal(localPoint);
 
   const brushSize = state.size;
-  const strength = state.strength * state.direction;
+  const strength = (strengthOverride ?? state.strength) * state.direction;
   const fallPower = 1 + state.falloff * 3.5;
 
   for (let i = 0; i < position.count; i++) {
@@ -227,11 +227,12 @@ function applyInterpolatedStroke(prev, current) {
 
   const spacing = Math.max(0.002, state.size * 0.08);
   const steps = Math.max(6, Math.ceil(distance / spacing));
+  const strengthPerStep = state.strength / steps;
 
   for (let i = 1; i <= steps; i++) {
     const t = i / steps;
     strokePoint.lerpVectors(prev, current, t);
-    applySculpt(strokePoint);
+    applySculpt(strokePoint, strengthPerStep);
   }
 }
 
