@@ -1,7 +1,6 @@
 import "./style.css";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { SubdivisionModifier } from "three/examples/jsm/modifiers/SubdivisionModifier.js";
 
 const canvasHost = document.getElementById("canvas-host");
 const panel = document.getElementById("panel");
@@ -37,6 +36,9 @@ const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerH
 camera.position.set(0, 0, 4);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setClearColor(0x0f1014, 1);
@@ -54,9 +56,9 @@ const fill = new THREE.HemisphereLight(0x444657, 0x0c0c10, 0.65);
 scene.add(fill);
 
 const meshMaterial = new THREE.MeshStandardMaterial({
-  color: 0x6a727f,
-  roughness: 0.35,
-  metalness: 0.15,
+  color: 0x727c8f,
+  roughness: 0.34,
+  metalness: 0.12,
 });
 
 const raycaster = new THREE.Raycaster();
@@ -64,18 +66,23 @@ const pointer = new THREE.Vector2();
 const localPoint = new THREE.Vector3();
 const vertex = new THREE.Vector3();
 const normal = new THREE.Vector3();
+const geometryCache = new Map();
 let sculptMesh = null;
 let isPointerDown = false;
 let sculpting = false;
 
 function buildSphereGeometry(level) {
-  const base = new THREE.SphereGeometry(1, 24, 16);
-  if (level > 1) {
-    const modifier = new SubdivisionModifier(level - 1);
-    modifier.modify(base);
+  if (geometryCache.has(level)) {
+    return geometryCache.get(level).clone();
   }
+
+  // Start with an icosahedron and increase detail per level (Level 1 = detail 1).
+  const detail = THREE.MathUtils.clamp(level, 1, 3);
+  const base = new THREE.IcosahedronGeometry(1, detail);
+
   base.computeVertexNormals();
-  return base;
+  geometryCache.set(level, base);
+  return base.clone();
 }
 
 function createMesh(level) {
