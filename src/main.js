@@ -12,6 +12,7 @@ const overlayCircle = document.getElementById("brush-circle");
 const falloffCircle = document.getElementById("falloff-circle");
 const overlayDot = document.getElementById("brush-dot");
 const eraseButton = document.getElementById("erase-sculpt");
+const smoothButton = document.getElementById("smooth-mesh");
 
 const ui = {
   resolution: document.getElementById("resolution"),
@@ -303,6 +304,35 @@ function applyRelax(affected, geometry) {
   newPositions.forEach((vec, idx) => {
     position.setXYZ(idx, vec.x, vec.y, vec.z);
   });
+  position.needsUpdate = true;
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  geometry.attributes.normal.needsUpdate = true;
+}
+
+function applySmoothing(iterations) {
+  if (!adjacencyMap || iterations <= 0) return;
+  const geometry = sculptMesh.geometry;
+  const position = geometry.attributes.position;
+  const temp = new Map();
+  for (let iter = 0; iter < iterations; iter++) {
+    temp.clear();
+    for (let i = 0; i < position.count; i++) {
+      const neighbors = adjacencyMap.get(i);
+      if (!neighbors || neighbors.size === 0) continue;
+      vertex.fromBufferAttribute(position, i);
+      const avg = new THREE.Vector3();
+      neighbors.forEach((n) => {
+        tempVec.fromBufferAttribute(position, n);
+        avg.add(tempVec);
+      });
+      avg.divideScalar(neighbors.size);
+      temp.set(i, vertex.clone().lerp(avg, 0.35));
+    }
+    temp.forEach((vec, idx) => {
+      position.setXYZ(idx, vec.x, vec.y, vec.z);
+    });
+  }
   position.needsUpdate = true;
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
@@ -697,4 +727,8 @@ resetButton.addEventListener("click", () => {
 eraseButton.addEventListener("click", () => {
   createMesh(state.resolution);
   updateOverlay(null);
+});
+
+smoothButton.addEventListener("click", () => {
+  applySmoothing(1);
 });
