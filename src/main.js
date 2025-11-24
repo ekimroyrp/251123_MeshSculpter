@@ -9,7 +9,6 @@ const panelHandle = document.getElementById("panel-handle");
 
 const ui = {
   resolution: document.getElementById("resolution"),
-  brush: document.getElementById("brush"),
   displacement: document.getElementById("displacement"),
   strength: document.getElementById("strength"),
   size: document.getElementById("size"),
@@ -24,6 +23,11 @@ const ui = {
   wfOn: document.getElementById("wf-on"),
   wfOff: document.getElementById("wf-off"),
 };
+const brushDropdown = document.getElementById("brush-dropdown");
+const brushToggle = document.getElementById("brush-toggle");
+const brushList = document.getElementById("brush-list");
+const brushLabel = document.getElementById("brush-label");
+const brushOptionsEls = Array.from(brushList.querySelectorAll(".dropdown-option"));
 
 const state = {
   resolution: 10,
@@ -238,6 +242,98 @@ function setDirectionText() {
   }
 }
 
+const brushOptions = brushOptionsEls.map((el) => ({
+  value: el.dataset.value,
+  label: el.textContent.trim(),
+  el,
+}));
+brushOptions.forEach((opt) => opt.el.setAttribute("tabindex", "-1"));
+let brushOpen = false;
+
+function closeBrushDropdown() {
+  brushOpen = false;
+  brushDropdown.classList.remove("open");
+  brushToggle.setAttribute("aria-expanded", "false");
+  brushOptionsEls.forEach((el) => el.classList.remove("focused"));
+}
+
+function setBrush(value, close = true) {
+  state.brush = value;
+  brushOptions.forEach((opt) => {
+    const selected = opt.value === value;
+    opt.el.classList.toggle("selected", selected);
+    opt.el.setAttribute("aria-selected", selected);
+    if (selected) {
+      brushLabel.textContent = opt.label;
+    }
+  });
+  if (close) closeBrushDropdown();
+}
+
+function openBrushDropdown() {
+  brushOpen = true;
+  brushDropdown.classList.add("open");
+  brushToggle.setAttribute("aria-expanded", "true");
+}
+
+function focusBrushOption(index) {
+  const clamped = THREE.MathUtils.clamp(index, 0, brushOptions.length - 1);
+  brushOptionsEls.forEach((el, i) => el.classList.toggle("focused", i === clamped));
+  brushOptions[clamped].el.focus();
+}
+
+brushToggle.addEventListener("click", (e) => {
+  e.preventDefault();
+  if (brushOpen) {
+    closeBrushDropdown();
+    return;
+  }
+  openBrushDropdown();
+  const selectedIdx = brushOptions.findIndex((o) => o.value === state.brush);
+  focusBrushOption(selectedIdx >= 0 ? selectedIdx : 0);
+});
+
+brushToggle.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === " " || e.key === "Enter") {
+    e.preventDefault();
+    if (!brushOpen) openBrushDropdown();
+    const selectedIdx = brushOptions.findIndex((o) => o.value === state.brush);
+    focusBrushOption(selectedIdx >= 0 ? selectedIdx : 0);
+  }
+  if (e.key === "Escape") {
+    closeBrushDropdown();
+  }
+});
+
+brushList.addEventListener("keydown", (e) => {
+  const focusedIdx = brushOptions.findIndex((o) => o.el.classList.contains("focused"));
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    focusBrushOption(focusedIdx + 1);
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    focusBrushOption(focusedIdx - 1);
+  } else if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    const idx = focusedIdx >= 0 ? focusedIdx : brushOptions.findIndex((o) => o.value === state.brush);
+    setBrush(brushOptions[Math.max(idx, 0)].value);
+  } else if (e.key === "Escape") {
+    closeBrushDropdown();
+    brushToggle.focus();
+  }
+});
+
+brushOptions.forEach((opt) => {
+  opt.el.addEventListener("pointerdown", (e) => e.preventDefault());
+  opt.el.addEventListener("click", () => setBrush(opt.value));
+});
+
+window.addEventListener("pointerdown", (e) => {
+  if (brushOpen && !brushDropdown.contains(e.target)) {
+    closeBrushDropdown();
+  }
+});
+
 function syncWireframeToggle() {
   ui.wireframe.checked = !state.wireframe;
   ui.wfOn.classList.toggle("active", state.wireframe);
@@ -261,10 +357,6 @@ ui.resolution.addEventListener("input", (e) => {
   updateSliderLabels();
   createMesh(state.resolution);
   updateRangeFill(ui.resolution);
-});
-
-ui.brush.addEventListener("change", (e) => {
-  state.brush = e.target.value;
 });
 
 ui.displacement.addEventListener("change", (e) => {
@@ -295,6 +387,7 @@ ui.wireframe.addEventListener("change", (e) => {
   syncWireframeToggle();
 });
 
+setBrush(state.brush, false);
 updateSliderLabels();
 setDirectionText();
 syncWireframeToggle();

@@ -19,9 +19,15 @@
         </div>
         <div class="panel-section">
           <label class="label">Brush</label>
-          <select id="brush">
-            <option value="default">Default</option>
-          </select>
+          <div class="dropdown" id="brush-dropdown">
+            <button class="dropdown-btn" id="brush-toggle" aria-haspopup="listbox" aria-expanded="false">
+              <span id="brush-label">Default</span>
+              <span class="dropdown-caret"></span>
+            </button>
+            <ul class="dropdown-list" id="brush-list" role="listbox">
+              <li class="dropdown-option selected" data-value="default" role="option" aria-selected="true">Default</li>
+            </ul>
+          </div>
         </div>
         <div class="panel-section toggle-row">
           <div class="toggle-labels">
