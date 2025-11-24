@@ -16,7 +16,7 @@ const eraseButton = document.getElementById("erase-sculpt");
 const smoothButton = document.getElementById("smooth-mesh");
 const subdivideButton = document.getElementById("subdivide-mesh");
 const exportButton = document.getElementById("export-obj");
-const historyLimit = 20;
+const historyLimit = 50;
 
 const ui = {
   resolution: document.getElementById("resolution"),
