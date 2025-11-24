@@ -6,6 +6,7 @@ import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 const canvasHost = document.getElementById("canvas-host");
 const panel = document.getElementById("panel");
 const panelHandle = document.getElementById("panel-handle");
+const panelHandleBottom = document.getElementById("panel-handle-bottom");
 
 const ui = {
   resolution: document.getElementById("resolution"),
@@ -399,7 +400,7 @@ updateRangeFill(ui.resolution);
 let draggingPanel = false;
 const dragOffset = { x: 0, y: 0 };
 
-panelHandle.addEventListener("pointerdown", (event) => {
+function beginDrag(event) {
   const rect = panel.getBoundingClientRect();
   // Seed explicit position so it does not jump from right-anchored defaults.
   panel.style.left = `${rect.left}px`;
@@ -410,7 +411,10 @@ panelHandle.addEventListener("pointerdown", (event) => {
   draggingPanel = true;
   dragOffset.x = event.clientX - rect.left;
   dragOffset.y = event.clientY - rect.top;
-});
+}
+
+panelHandle.addEventListener("pointerdown", beginDrag);
+panelHandleBottom.addEventListener("pointerdown", beginDrag);
 
 window.addEventListener("pointermove", (event) => {
   if (!draggingPanel) return;

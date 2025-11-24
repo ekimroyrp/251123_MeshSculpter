@@ -40,7 +40,7 @@ body {
   top: 24px;
   right: 24px;
   width: 320px;
-  padding: 16px;
+  padding: 12px 16px 10px;
   border-radius: 18px;
   background: linear-gradient(145deg, #181b22, #111218);
   box-shadow:
@@ -63,6 +63,24 @@ body {
   justify-content: space-between;
   margin-bottom: 10px;
   gap: 8px;
+  min-height: 18px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.02));
+}
+
+.panel-header + .panel-header {
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+
+#panel-handle-bottom {
+  margin-top: 6px;
+  margin-bottom: 0;
+}
+
+.panel-section:last-of-type {
+  margin-bottom: 6px;
 }
 
 .panel-title {
