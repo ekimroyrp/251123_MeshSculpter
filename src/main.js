@@ -160,7 +160,7 @@ function buildSphereGeometry(level) {
   }
 
   // Start with an icosahedron and increase detail per level (Level 1 = detail 1).
-  const detail = THREE.MathUtils.clamp(level, 1, 30);
+  const detail = THREE.MathUtils.clamp(level, 1, 40);
   const base = new THREE.IcosahedronGeometry(1, detail);
 
   // Remove UV seam duplication so weld can collapse shared positions.
