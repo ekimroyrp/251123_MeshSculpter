@@ -410,7 +410,14 @@ function applySculpt(worldPoint, strengthOverride, affectedSet) {
           const smoothStrength = Math.min(0.85, (strengthOverride ?? state.strengthDisplay) / 100);
           const blend = smoothStrength * influence;
           vertex.fromBufferAttribute(position, i);
-          vertex.lerp(avg, blend);
+          if (state.direction > 0) {
+            // Out: normal smoothing
+            vertex.lerp(avg, blend);
+          } else {
+            // In: sharpen by pushing away from average
+            const sharpen = avg.clone().sub(vertex).multiplyScalar(-blend);
+            vertex.add(sharpen);
+          }
           position.setXYZ(i, vertex.x, vertex.y, vertex.z);
           affectedSet?.add(i);
           strokeModified = true;
