@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap");
 
 :root {
   --bg: #111217;
@@ -18,7 +18,7 @@
 
 body {
   margin: 0;
-  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  font-family: "Roboto", "Segoe UI", sans-serif;
   background: radial-gradient(circle at 20% 20%, #13151c, #0e0f13 40%);
   color: var(--text);
   overflow: hidden;
