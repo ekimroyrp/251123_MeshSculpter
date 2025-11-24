@@ -529,6 +529,10 @@ function remeshUniform(geometry) {
 
 function applySubdivision() {
   if (!sculptMesh) return;
+  const faces = sculptMesh.geometry.index
+    ? sculptMesh.geometry.index.count / 3
+    : sculptMesh.geometry.attributes.position.count / 3;
+  if (faces >= 150000) return;
   const merged = subdivideGeometryOnce(sculptMesh.geometry);
   sculptMesh.geometry.dispose();
   sculptMesh.geometry = merged;
