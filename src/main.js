@@ -9,6 +9,7 @@ const panelHandle = document.getElementById("panel-handle");
 const panelHandleBottom = document.getElementById("panel-handle-bottom");
 const overlay = document.getElementById("brush-overlay");
 const overlayCircle = document.getElementById("brush-circle");
+const overlayDot = document.getElementById("brush-dot");
 
 const ui = {
   resolution: document.getElementById("resolution"),
@@ -175,6 +176,7 @@ function worldToScreen(vec) {
 function updateOverlay(hit) {
   if (!hit) {
     overlayCircle.style.opacity = "0";
+    overlayDot.style.opacity = "0";
     return;
   }
   const center = worldToScreen(hit.point);
@@ -196,6 +198,10 @@ function updateOverlay(hit) {
   overlayCircle.setAttribute("cy", `${center.y}`);
   overlayCircle.setAttribute("r", `${radius}`);
   overlayCircle.style.opacity = "1";
+  overlayDot.setAttribute("cx", `${center.x}`);
+  overlayDot.setAttribute("cy", `${center.y}`);
+  overlayDot.setAttribute("r", `${Math.max(1.5, radius * 0.028)}`);
+  overlayDot.style.opacity = "1";
 }
 
 function applySculpt(worldPoint, strengthOverride) {

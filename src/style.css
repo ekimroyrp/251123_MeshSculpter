@@ -50,6 +50,11 @@ body {
   opacity: 0;
 }
 
+#brush-dot {
+  fill: #f0284b;
+  opacity: 0;
+}
+
 .ui-panel {
   position: fixed;
   top: 24px;
