@@ -13,6 +13,7 @@ const falloffCircle = document.getElementById("falloff-circle");
 const overlayDot = document.getElementById("brush-dot");
 const eraseButton = document.getElementById("erase-sculpt");
 const smoothButton = document.getElementById("smooth-mesh");
+const historyLimit = 20;
 
 const ui = {
   resolution: document.getElementById("resolution"),
@@ -157,6 +158,8 @@ let isPointerDown = false;
 let sculpting = false;
 let lastStrokePoint = null;
 let adjacencyMap = null;
+let strokeModified = false;
+const history = [];
 
 function buildSphereGeometry(level) {
   if (geometryCache.has(level)) {
@@ -203,6 +206,8 @@ function createMesh(level) {
   scene.add(wireframeMesh);
 
   adjacencyMap = buildAdjacency(geometry);
+  history.length = 0;
+  pushHistory();
 }
 
 createMesh(state.resolution);
@@ -241,6 +246,30 @@ function buildAdjacency(geometry) {
     });
   }
   return adj;
+}
+
+function snapshotGeometry() {
+  const pos = sculptMesh.geometry.attributes.position;
+  return Float32Array.from(pos.array);
+}
+
+function restoreGeometry(snapshot) {
+  const geometry = sculptMesh.geometry;
+  const position = geometry.attributes.position;
+  if (position.array.length !== snapshot.length) return;
+  position.array.set(snapshot);
+  position.needsUpdate = true;
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  geometry.attributes.normal.needsUpdate = true;
+  wireframeMesh.geometry.attributes.position.array.set(snapshot);
+  wireframeMesh.geometry.attributes.position.needsUpdate = true;
+}
+
+function pushHistory() {
+  if (!sculptMesh) return;
+  if (history.length >= historyLimit) history.shift();
+  history.push(snapshotGeometry());
 }
 
 function updateOverlay(hit) {
@@ -371,6 +400,7 @@ function applySculpt(worldPoint, strengthOverride, affectedSet) {
       vertex.addScaledVector(normal, influence * strength);
       position.setXYZ(i, vertex.x, vertex.y, vertex.z);
       affectedSet?.add(i);
+      strokeModified = true;
     }
   }
 
@@ -424,6 +454,7 @@ function applyInterpolatedStroke(prev, current) {
 function onPointerDown(event) {
   if (event.target.closest && event.target.closest(".ui-panel")) return;
   isPointerDown = true;
+  strokeModified = false;
   updatePointer(event);
   const hit = getIntersection();
   sculpting = Boolean(hit);
@@ -464,6 +495,9 @@ function onPointerUp(event) {
   updatePointer(event);
   updateOverlay(getIntersection());
   lastStrokePoint = null;
+  if (strokeModified) {
+    pushHistory();
+  }
 }
 
 renderer.domElement.addEventListener("pointerdown", onPointerDown);
@@ -725,10 +759,14 @@ resetButton.addEventListener("click", () => {
 });
 
 eraseButton.addEventListener("click", () => {
-  createMesh(state.resolution);
+  if (history.length <= 1) return;
+  history.pop();
+  const snapshot = history[history.length - 1];
+  restoreGeometry(snapshot);
   updateOverlay(null);
 });
 
 smoothButton.addEventListener("click", () => {
   applySmoothing(1);
+  pushHistory();
 });
