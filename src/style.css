@@ -276,7 +276,8 @@ input[type="range"]::-moz-range-thumb {
 
 #strength-value,
 #size-value,
-#falloff-value {
+#falloff-value,
+#resolution-value {
   color: var(--accent-strong);
 }
 

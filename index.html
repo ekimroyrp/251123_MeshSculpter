@@ -14,12 +14,8 @@
           <div class="panel-sub">Drag to move</div>
         </div>
         <div class="panel-section">
-          <label class="label">Resolution</label>
-          <select id="resolution">
-            <option value="1">Level 1</option>
-            <option value="2">Level 2</option>
-            <option value="3">Level 3</option>
-          </select>
+          <label class="label">Resolution <span id="resolution-value"></span></label>
+          <input id="resolution" type="range" min="1" max="20" step="1" value="10" />
         </div>
         <div class="panel-section">
           <label class="label">Brush</label>

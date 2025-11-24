@@ -14,6 +14,7 @@ const ui = {
   strength: document.getElementById("strength"),
   size: document.getElementById("size"),
   falloff: document.getElementById("falloff"),
+  resolutionValue: document.getElementById("resolution-value"),
   strengthValue: document.getElementById("strength-value"),
   sizeValue: document.getElementById("size-value"),
   falloffValue: document.getElementById("falloff-value"),
@@ -25,13 +26,14 @@ const ui = {
 };
 
 const state = {
-  resolution: 1,
+  resolution: 10,
   brush: "default",
   direction: 1, // 1 = add, -1 = subtract
   strength: parseFloat(ui.strength.value),
   size: parseFloat(ui.size.value),
   falloff: parseFloat(ui.falloff.value),
-  wireframe: false,
+  resolutionDisplay: 10,
+  wireframe: true,
 };
 
 const scene = new THREE.Scene();
@@ -99,7 +101,7 @@ function buildSphereGeometry(level) {
   }
 
   // Start with an icosahedron and increase detail per level (Level 1 = detail 1).
-  const detail = THREE.MathUtils.clamp(level, 1, 3);
+  const detail = THREE.MathUtils.clamp(level, 1, 20);
   const base = new THREE.IcosahedronGeometry(1, detail);
 
   // Weld to keep vertices shared across faces during sculpting.
@@ -218,6 +220,7 @@ function animate() {
 animate();
 
 function updateSliderLabels() {
+  ui.resolutionValue.textContent = state.resolution;
   ui.strengthValue.textContent = state.strength.toFixed(3);
   ui.sizeValue.textContent = state.size.toFixed(2);
   ui.falloffValue.textContent = state.falloff.toFixed(2);
@@ -252,9 +255,12 @@ function updateRangeFill(input) {
   input.style.setProperty("--val", `${pct}%`);
 }
 
-ui.resolution.addEventListener("change", (e) => {
+ui.resolution.addEventListener("input", (e) => {
   state.resolution = parseInt(e.target.value, 10);
+  state.resolutionDisplay = state.resolution;
+  updateSliderLabels();
   createMesh(state.resolution);
+  updateRangeFill(ui.resolution);
 });
 
 ui.brush.addEventListener("change", (e) => {
@@ -295,6 +301,7 @@ syncWireframeToggle();
 updateRangeFill(ui.strength);
 updateRangeFill(ui.size);
 updateRangeFill(ui.falloff);
+updateRangeFill(ui.resolution);
 
 let draggingPanel = false;
 const dragOffset = { x: 0, y: 0 };
