@@ -494,6 +494,7 @@ updateRangeFill(ui.resolution);
 
 let draggingPanel = false;
 const dragOffset = { x: 0, y: 0 };
+const resetButton = document.getElementById("reset-view");
 
 function beginDrag(event) {
   const rect = panel.getBoundingClientRect();
@@ -525,4 +526,25 @@ window.addEventListener("pointerup", () => {
 
 window.addEventListener("pointercancel", () => {
   draggingPanel = false;
+});
+
+function frameMesh() {
+  if (!sculptMesh || !sculptMesh.geometry.boundingSphere) {
+    return;
+  }
+  sculptMesh.geometry.computeBoundingSphere();
+  const sphere = sculptMesh.geometry.boundingSphere;
+  const center = sphere.center;
+  const radius = Math.max(0.1, sphere.radius);
+  const distance = radius * 3.5;
+
+  controls.target.copy(center);
+  camera.position.copy(center).add(new THREE.Vector3(0, 0, distance));
+  camera.lookAt(center);
+  controls.update();
+}
+
+resetButton.addEventListener("click", () => {
+  frameMesh();
+  updateOverlay(getIntersection());
 });

@@ -55,6 +55,37 @@ body {
   opacity: 0;
 }
 
+.action-button {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #16181e, #0f1014);
+  color: var(--muted);
+  font-weight: 500;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  font-size: 13px;
+  font-family: "Roboto", "Segoe UI", sans-serif;
+  cursor: pointer;
+  box-shadow:
+    inset 4px 4px 8px var(--shadow-dark),
+    inset -4px -4px 8px var(--shadow-light);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.1s ease;
+}
+
+.action-button:hover {
+  border-color: var(--accent);
+  box-shadow:
+    inset 4px 4px 8px var(--shadow-dark),
+    inset -4px -4px 8px var(--shadow-light),
+    0 0 0 1px rgba(240, 40, 75, 0.25);
+}
+
+.action-button:active {
+  transform: translateY(1px);
+}
+
 .ui-panel {
   position: fixed;
   top: 24px;
