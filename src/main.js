@@ -201,7 +201,7 @@ function updateOverlay(hit) {
   overlayCircle.style.opacity = "1";
   overlayDot.setAttribute("cx", `${center.x}`);
   overlayDot.setAttribute("cy", `${center.y}`);
-  overlayDot.setAttribute("r", `${Math.max(1.5, radius * 0.028)}`);
+  overlayDot.setAttribute("r", "4");
   overlayDot.style.opacity = "1";
 }
 
