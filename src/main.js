@@ -2,6 +2,7 @@ import "./style.css";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { OBJExporter } from "three/examples/jsm/exporters/OBJExporter.js";
 
 const canvasHost = document.getElementById("canvas-host");
 const panel = document.getElementById("panel");
@@ -13,6 +14,7 @@ const falloffCircle = document.getElementById("falloff-circle");
 const overlayDot = document.getElementById("brush-dot");
 const eraseButton = document.getElementById("erase-sculpt");
 const smoothButton = document.getElementById("smooth-mesh");
+const exportButton = document.getElementById("export-obj");
 const historyLimit = 20;
 
 const ui = {
@@ -771,3 +773,22 @@ smoothButton.addEventListener("click", () => {
   applySmoothing(1);
   pushHistory();
 });
+
+function exportOBJ() {
+  if (!sculptMesh) return;
+  const exporter = new OBJExporter();
+  sculptMesh.updateMatrixWorld(true);
+  const objData = exporter.parse(sculptMesh);
+  const blob = new Blob([objData], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  link.download = `meshsculpter-${stamp}.obj`;
+  link.href = url;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+exportButton.addEventListener("click", exportOBJ);
