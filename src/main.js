@@ -68,6 +68,11 @@ function displayToStrength(displayValue) {
   return STRENGTH_MIN + t * (STRENGTH_MAX - STRENGTH_MIN);
 }
 
+function twistDegrees(displayValue) {
+  const t = (displayValue - 1) / 99;
+  return 1 + t * 359; // 1..360 degrees
+}
+
 function falloffToDisplay(falloff) {
   const t = (falloff - FALLOFF_MIN) / (FALLOFF_MAX - FALLOFF_MIN);
   return Math.round(1 + t * 99);
@@ -152,6 +157,7 @@ const tempVec = new THREE.Vector3();
 const localPoint = new THREE.Vector3();
 const vertex = new THREE.Vector3();
 const normal = new THREE.Vector3();
+const tempQuat = new THREE.Quaternion();
 const strokePoint = new THREE.Vector3();
 const geometryCache = new Map();
 let sculptMesh = null;
@@ -398,7 +404,7 @@ function applySculpt(worldPoint, strengthOverride, affectedSet) {
     }
 
     if (influence > 0) {
-      if (state.brush === "smooth") {
+      if (state.brush === "blend") {
         const neighbors = adjacencyMap.get(i);
         if (neighbors && neighbors.size) {
           const avg = new THREE.Vector3();
@@ -422,6 +428,17 @@ function applySculpt(worldPoint, strengthOverride, affectedSet) {
           affectedSet?.add(i);
           strokeModified = true;
         }
+      } else if (state.brush === "twist") {
+        normal.fromBufferAttribute(normals, i).normalize();
+        vertex.sub(localPoint);
+        const angle = THREE.MathUtils.degToRad(
+          twistDegrees(strengthOverride ?? state.strengthDisplay) * influence * state.direction,
+        );
+        tempQuat.setFromAxisAngle(normal, angle);
+        vertex.applyQuaternion(tempQuat).add(localPoint);
+        position.setXYZ(i, vertex.x, vertex.y, vertex.z);
+        affectedSet?.add(i);
+        strokeModified = true;
       } else {
         normal.fromBufferAttribute(normals, i);
         vertex.addScaledVector(normal, influence * strength);
@@ -448,7 +465,9 @@ function applyInterpolatedStroke(prev, current) {
   const spacing = Math.max(0.002, state.size * 0.08);
   const steps = Math.max(6, Math.ceil(distance / spacing));
   const strengthPerStep =
-    state.brush === "smooth" ? state.strengthDisplay / steps : state.strength / steps;
+    state.brush === "blend" || state.brush === "twist"
+      ? state.strengthDisplay / steps
+      : state.strength / steps;
   const affected = new Set();
   const samples = [];
 
