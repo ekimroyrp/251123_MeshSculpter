@@ -497,6 +497,7 @@ function onPointerUp(event) {
   lastStrokePoint = null;
   if (strokeModified) {
     pushHistory();
+    strokeModified = false;
   }
 }
 
