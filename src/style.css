@@ -95,7 +95,7 @@ body {
 
 .panel-section {
   margin: 10px 0;
-  padding: 12px 12px;
+  padding: 12px 12px 8px;
   border-radius: 14px;
   background: var(--panel);
   box-shadow:
@@ -113,6 +113,11 @@ body {
   color: var(--muted);
   letter-spacing: 0.7px;
   margin-bottom: 8px;
+}
+
+.label-displacement {
+  justify-content: flex-start;
+  margin-bottom: 2px;
 }
 
 select {
@@ -352,9 +357,16 @@ input[type="range"]::-moz-range-thumb {
 
 .toggle-row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.toggle-row .toggle {
+  align-self: flex-end;
+  margin-top: -36px;
 }
 
 .toggle {
@@ -407,6 +419,8 @@ input[type="range"]::-moz-range-thumb {
   gap: 8px;
   font-size: 13px;
   letter-spacing: 0.4px;
+  margin-top: 0;
+  align-items: center;
 }
 
 .toggle-text {
