@@ -72,8 +72,13 @@ function displayToFalloff(displayValue) {
   return FALLOFF_MIN + t * (FALLOFF_MAX - FALLOFF_MIN);
 }
 
+function getFalloffRatio() {
+  // display 1 => ratio 1 (inner radius same as size), display 100 => ratio 0 (inner radius collapsed)
+  return Math.max(0, 1 - (state.falloffDisplay - 1) / 99);
+}
+
 const state = {
-  resolution: 10,
+  resolution: 20,
   brush: "default",
   direction: 1, // 1 = add, -1 = subtract
   strength: displayToStrength(parseFloat(ui.strength.value)),
@@ -243,7 +248,7 @@ function updateOverlay(hit) {
   overlayCircle.style.opacity = "1";
 
   // Falloff circle shrinks from size radius (display 1) to 0 (display 100).
-  const falloffRatio = 1 - (state.falloffDisplay - 1) / 99; // 1 -> full, 100 -> 0
+  const falloffRatio = getFalloffRatio(); // 1 -> full, 100 -> 0
   const falloffRadius = Math.max(0, radius * falloffRatio);
   falloffCircle.setAttribute("cx", `${center.x}`);
   falloffCircle.setAttribute("cy", `${center.y}`);
@@ -266,19 +271,28 @@ function applySculpt(worldPoint, strengthOverride) {
 
   const brushSize = state.size;
   const strength = (strengthOverride ?? state.strength) * state.direction;
-  const fallPower = 1 + state.falloff * 3.5;
+  const falloffRatio = getFalloffRatio();
+  const innerRadius = brushSize * falloffRatio;
 
   for (let i = 0; i < position.count; i++) {
     vertex.fromBufferAttribute(position, i);
     const dist = localPoint.distanceTo(vertex);
     if (dist > brushSize) continue;
 
-    const t = Math.min(dist / brushSize, 1);
-    const influence = Math.pow(1 - t, fallPower);
+    let influence = 1;
+    if (brushSize > innerRadius) {
+      if (dist > innerRadius) {
+        const t = (dist - innerRadius) / (brushSize - innerRadius);
+        const smooth = 1 - t;
+        influence = Math.max(0, smooth);
+      }
+    }
 
-    normal.fromBufferAttribute(normals, i);
-    vertex.addScaledVector(normal, influence * strength);
-    position.setXYZ(i, vertex.x, vertex.y, vertex.z);
+    if (influence > 0) {
+      normal.fromBufferAttribute(normals, i);
+      vertex.addScaledVector(normal, influence * strength);
+      position.setXYZ(i, vertex.x, vertex.y, vertex.z);
+    }
   }
 
   position.needsUpdate = true;
