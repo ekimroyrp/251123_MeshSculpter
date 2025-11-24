@@ -15,6 +15,7 @@ const overlayDot = document.getElementById("brush-dot");
 const eraseButton = document.getElementById("erase-sculpt");
 const smoothButton = document.getElementById("smooth-mesh");
 const subdivideButton = document.getElementById("subdivide-mesh");
+const undivideButton = document.getElementById("undivide-mesh");
 const exportButton = document.getElementById("export-obj");
 const historyLimit = 50;
 
@@ -320,6 +321,18 @@ function restoreGeometry(snapshot) {
   adjacencyMap = buildAdjacency(geom);
 }
 
+function findCoarserSnapshot() {
+  if (!history.length) return null;
+  const currentLen = sculptMesh.geometry.attributes.position.array.length;
+  for (let i = history.length - 1; i >= 0; i--) {
+    const snap = history[i];
+    if (snap.position.length < currentLen) {
+      return snap;
+    }
+  }
+  return null;
+}
+
 function pushHistory() {
   if (!sculptMesh) return;
   if (history.length >= historyLimit) history.shift();
@@ -466,6 +479,54 @@ function subdivideGeometryOnce(geometry) {
   return merged;
 }
 
+function remeshUniform(geometry) {
+  const currentFaces = geometry.index ? geometry.index.count / 3 : geometry.attributes.position.count / 3;
+  const targetFaces = Math.max(Math.floor(currentFaces * 0.25), 40);
+
+  // Choose icosahedron detail so face count is close to targetFaces.
+  let detail = 0;
+  let faces = 20;
+  while (faces < targetFaces && detail < 6) {
+    detail += 1;
+    faces = 20 * Math.pow(4, detail);
+  }
+
+  const srcPos = geometry.attributes.position;
+  const srcVerts = [];
+  for (let i = 0; i < srcPos.count; i++) {
+    srcVerts.push(new THREE.Vector3().fromBufferAttribute(srcPos, i));
+  }
+
+  const base = new THREE.IcosahedronGeometry(1, detail);
+  const dstPos = base.getAttribute("position");
+  const temp = new THREE.Vector3();
+
+  for (let i = 0; i < dstPos.count; i++) {
+    temp.fromBufferAttribute(dstPos, i).normalize(); // base sphere direction
+    let nearest = srcVerts[0];
+    let best = Number.POSITIVE_INFINITY;
+    for (let j = 0; j < srcVerts.length; j++) {
+      const d = temp.distanceToSquared(srcVerts[j]);
+      if (d < best) {
+        best = d;
+        nearest = srcVerts[j];
+      }
+    }
+    dstPos.setXYZ(i, nearest.x, nearest.y, nearest.z);
+  }
+
+  const welded = mergeVertices(base, 1e-3);
+  const posAttr = welded.getAttribute("position");
+  posAttr.setUsage(THREE.DynamicDrawUsage);
+  if (welded.index) {
+    welded.index.setUsage(THREE.DynamicDrawUsage);
+    welded.index.needsUpdate = true;
+  }
+  welded.computeVertexNormals();
+  welded.computeBoundingSphere();
+  return welded;
+}
+
 function applySubdivision() {
   if (!sculptMesh) return;
   const merged = subdivideGeometryOnce(sculptMesh.geometry);
@@ -474,6 +535,22 @@ function applySubdivision() {
   wireframeMesh.geometry = merged;
   adjacencyMap = buildAdjacency(merged);
   pushHistory();
+}
+
+function applyUndivide() {
+  if (!sculptMesh) return;
+  // Prefer restoring a prior coarser snapshot to keep uniform triangulation.
+  const coarser = findCoarserSnapshot();
+  if (coarser) {
+    restoreGeometry(coarser);
+    return;
+  }
+  const remeshed = remeshUniform(sculptMesh.geometry);
+  if (!remeshed) return;
+  sculptMesh.geometry.dispose();
+  sculptMesh.geometry = remeshed;
+  wireframeMesh.geometry = remeshed;
+  adjacencyMap = buildAdjacency(remeshed);
 }
 
 function applySculpt(worldPoint, strengthOverride, affectedSet) {
@@ -1038,6 +1115,12 @@ smoothButton.addEventListener("click", () => {
 subdivideButton.addEventListener("click", () => {
   pushHistory();
   applySubdivision();
+  updateOverlay(getIntersection());
+});
+
+undivideButton.addEventListener("click", () => {
+  pushHistory();
+  applyUndivide();
   updateOverlay(getIntersection());
 });
 
