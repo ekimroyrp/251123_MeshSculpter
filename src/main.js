@@ -810,6 +810,10 @@ function applyMaterial() {
     meshMaterial.color.set(0xd6d9e0);
     meshMaterial.roughness = 0.28;
     meshMaterial.metalness = 0.06;
+  } else if (state.material === "clay") {
+    meshMaterial.color.set(0xffc2ad);
+    meshMaterial.roughness = 0.42;
+    meshMaterial.metalness = 0.04;
   }
   meshMaterial.needsUpdate = true;
   if (sculptMesh) {
