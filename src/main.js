@@ -85,7 +85,7 @@ function getFalloffRatio() {
 
 const state = {
   resolution: 20,
-  brush: "default",
+  brush: "sculpt",
   direction: 1, // 1 = add, -1 = subtract
   strength: displayToStrength(parseFloat(ui.strength.value)),
   strengthDisplay: parseFloat(ui.strength.value),
@@ -398,11 +398,30 @@ function applySculpt(worldPoint, strengthOverride, affectedSet) {
     }
 
     if (influence > 0) {
-      normal.fromBufferAttribute(normals, i);
-      vertex.addScaledVector(normal, influence * strength);
-      position.setXYZ(i, vertex.x, vertex.y, vertex.z);
-      affectedSet?.add(i);
-      strokeModified = true;
+      if (state.brush === "smooth") {
+        const neighbors = adjacencyMap.get(i);
+        if (neighbors && neighbors.size) {
+          const avg = new THREE.Vector3();
+          neighbors.forEach((n) => {
+            tempVec.fromBufferAttribute(position, n);
+            avg.add(tempVec);
+          });
+          avg.divideScalar(neighbors.size);
+          const smoothStrength = Math.min(0.85, (strengthOverride ?? state.strengthDisplay) / 100);
+          const blend = smoothStrength * influence;
+          vertex.fromBufferAttribute(position, i);
+          vertex.lerp(avg, blend);
+          position.setXYZ(i, vertex.x, vertex.y, vertex.z);
+          affectedSet?.add(i);
+          strokeModified = true;
+        }
+      } else {
+        normal.fromBufferAttribute(normals, i);
+        vertex.addScaledVector(normal, influence * strength);
+        position.setXYZ(i, vertex.x, vertex.y, vertex.z);
+        affectedSet?.add(i);
+        strokeModified = true;
+      }
     }
   }
 
@@ -421,7 +440,8 @@ function applyInterpolatedStroke(prev, current) {
 
   const spacing = Math.max(0.002, state.size * 0.08);
   const steps = Math.max(6, Math.ceil(distance / spacing));
-  const strengthPerStep = state.strength / steps;
+  const strengthPerStep =
+    state.brush === "smooth" ? state.strengthDisplay / steps : state.strength / steps;
   const affected = new Set();
   const samples = [];
 
