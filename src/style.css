@@ -149,10 +149,12 @@ select option:hover {
   border: 1px solid var(--stroke);
   background: linear-gradient(145deg, #16181e, #0f1014);
   color: var(--text);
+  font-size: 14px;
   box-shadow:
     inset 4px 4px 8px var(--shadow-dark),
     inset -4px -4px 8px var(--shadow-light);
   cursor: pointer;
+  color: var(--accent-strong);
 }
 
 .dropdown-btn:focus-visible {
@@ -161,9 +163,9 @@ select option:hover {
 }
 
 .dropdown-caret {
-  width: 20px;
-  height: 20px;
-  border-radius: 10px;
+  width: 25px;
+  height: 25px;
+  border-radius: 12px;
   background: linear-gradient(145deg, #0f1117, #1a1c22);
   box-shadow:
     2px 2px 4px rgba(0, 0, 0, 0.45),
@@ -178,11 +180,11 @@ select option:hover {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-left: 2px solid var(--accent-strong);
   border-bottom: 2px solid var(--accent-strong);
-  transform: translate(-50%, -35%) rotate(-45deg);
+  transform: translate(-50%, -50%) rotate(-45deg);
 }
 
 .dropdown-list {
@@ -215,6 +217,7 @@ select option:hover {
   border-radius: 10px;
   cursor: pointer;
   color: var(--text);
+  font-size: 14px;
   background: linear-gradient(145deg, #15171d, #0f1014);
   box-shadow:
     inset 6px 6px 10px rgba(0, 0, 0, 0.35),
