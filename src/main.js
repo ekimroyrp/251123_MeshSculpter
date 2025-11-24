@@ -14,6 +14,7 @@ const falloffCircle = document.getElementById("falloff-circle");
 const overlayDot = document.getElementById("brush-dot");
 const eraseButton = document.getElementById("erase-sculpt");
 const smoothButton = document.getElementById("smooth-mesh");
+const subdivideButton = document.getElementById("subdivide-mesh");
 const exportButton = document.getElementById("export-obj");
 const historyLimit = 20;
 
@@ -270,21 +271,53 @@ function buildAdjacency(geometry) {
 }
 
 function snapshotGeometry() {
-  const pos = sculptMesh.geometry.attributes.position;
-  return Float32Array.from(pos.array);
+  const geom = sculptMesh.geometry;
+  return {
+    position: Float32Array.from(geom.attributes.position.array),
+    index: geom.index ? Uint32Array.from(geom.index.array) : null,
+  };
 }
 
 function restoreGeometry(snapshot) {
-  const geometry = sculptMesh.geometry;
-  const position = geometry.attributes.position;
-  if (position.array.length !== snapshot.length) return;
-  position.array.set(snapshot);
-  position.needsUpdate = true;
-  geometry.computeVertexNormals();
-  geometry.computeBoundingSphere();
-  geometry.attributes.normal.needsUpdate = true;
-  wireframeMesh.geometry.attributes.position.array.set(snapshot);
-  wireframeMesh.geometry.attributes.position.needsUpdate = true;
+  if (!snapshot) return;
+  const current = sculptMesh.geometry;
+  const sameLength =
+    current.attributes.position &&
+    current.attributes.position.array.length === snapshot.position.length;
+
+  if (sameLength) {
+    current.attributes.position.array.set(snapshot.position);
+    current.attributes.position.needsUpdate = true;
+    current.computeVertexNormals();
+    current.computeBoundingSphere();
+    current.attributes.normal.needsUpdate = true;
+    wireframeMesh.geometry.attributes.position.array.set(snapshot.position);
+    wireframeMesh.geometry.attributes.position.needsUpdate = true;
+    adjacencyMap = buildAdjacency(current);
+    return;
+  }
+
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute(
+    "position",
+    new THREE.BufferAttribute(Float32Array.from(snapshot.position), 3).setUsage(
+      THREE.DynamicDrawUsage,
+    ),
+  );
+  if (snapshot.index) {
+    const indexAttr = new THREE.BufferAttribute(
+      Uint32Array.from(snapshot.index),
+      1,
+    ).setUsage(THREE.DynamicDrawUsage);
+    geom.setIndex(indexAttr);
+  }
+  geom.computeVertexNormals();
+  geom.computeBoundingSphere();
+
+  sculptMesh.geometry.dispose();
+  sculptMesh.geometry = geom;
+  wireframeMesh.geometry = geom;
+  adjacencyMap = buildAdjacency(geom);
 }
 
 function pushHistory() {
@@ -387,6 +420,60 @@ function applySmoothing(iterations) {
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   geometry.attributes.normal.needsUpdate = true;
+}
+
+function subdivideGeometryOnce(geometry) {
+  const nonIndexed = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+  const positions = nonIndexed.getAttribute("position");
+  const len = positions.count;
+  const verts = [];
+  for (let i = 0; i < len; i++) {
+    verts.push(new THREE.Vector3().fromBufferAttribute(positions, i));
+  }
+
+  const newVerts = [];
+  for (let i = 0; i < verts.length; i += 3) {
+    const v0 = verts[i];
+    const v1 = verts[i + 1];
+    const v2 = verts[i + 2];
+    const m01 = v0.clone().add(v1).multiplyScalar(0.5);
+    const m12 = v1.clone().add(v2).multiplyScalar(0.5);
+    const m20 = v2.clone().add(v0).multiplyScalar(0.5);
+    newVerts.push(v0, m01, m20);
+    newVerts.push(v1, m12, m01);
+    newVerts.push(v2, m20, m12);
+    newVerts.push(m01, m12, m20);
+  }
+
+  const array = new Float32Array(newVerts.length * 3);
+  newVerts.forEach((v, idx) => {
+    array[idx * 3] = v.x;
+    array[idx * 3 + 1] = v.y;
+    array[idx * 3 + 2] = v.z;
+  });
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(array, 3));
+  const merged = mergeVertices(g, 1e-3);
+  merged.computeVertexNormals();
+  merged.computeBoundingSphere();
+  const posAttr = merged.getAttribute("position");
+  posAttr.setUsage(THREE.DynamicDrawUsage);
+  if (merged.index) {
+    merged.index.setUsage(THREE.DynamicDrawUsage);
+    merged.index.needsUpdate = true;
+  }
+  return merged;
+}
+
+function applySubdivision() {
+  if (!sculptMesh) return;
+  const merged = subdivideGeometryOnce(sculptMesh.geometry);
+  sculptMesh.geometry.dispose();
+  sculptMesh.geometry = merged;
+  wireframeMesh.geometry = merged;
+  adjacencyMap = buildAdjacency(merged);
+  pushHistory();
 }
 
 function applySculpt(worldPoint, strengthOverride, affectedSet) {
@@ -946,6 +1033,12 @@ eraseButton.addEventListener("click", () => {
 smoothButton.addEventListener("click", () => {
   applySmoothing(1);
   pushHistory();
+});
+
+subdivideButton.addEventListener("click", () => {
+  pushHistory();
+  applySubdivision();
+  updateOverlay(getIntersection());
 });
 
 function exportOBJ() {
