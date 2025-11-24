@@ -381,7 +381,7 @@ input[type="range"]::-moz-range-thumb {
   width: 24px;
   height: 24px;
   border-radius: 14px;
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--accent), #f76c83);
   box-shadow:
     0 6px 14px rgba(240, 40, 75, 0.35),
     inset 2px 2px 4px rgba(255, 255, 255, 0.1),
