@@ -115,10 +115,21 @@ function buildSphereGeometry(level) {
   const detail = THREE.MathUtils.clamp(level, 1, 30);
   const base = new THREE.IcosahedronGeometry(1, detail);
 
-  // Weld to keep vertices shared across faces during sculpting.
-  const welded = mergeVertices(base, 1e-5);
+  // Remove UV seam duplication so weld can collapse shared positions.
+  base.deleteAttribute("uv");
 
+  // Weld to keep vertices shared across faces during sculpting.
+  const welded = mergeVertices(base, 1e-3);
+  welded.deleteAttribute("normal");
   welded.computeVertexNormals();
+  welded.computeBoundingSphere();
+  const position = welded.getAttribute("position");
+  position.setUsage(THREE.DynamicDrawUsage);
+  if (welded.index) {
+    welded.index.setUsage(THREE.DynamicDrawUsage);
+    welded.index.needsUpdate = true;
+  }
+
   geometryCache.set(level, welded);
   return welded.clone();
 }
