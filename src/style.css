@@ -134,6 +134,13 @@ input[type="range"]::-webkit-slider-runnable-track {
   background:
     linear-gradient(
       90deg,
+      rgba(255, 155, 31, 0.45) 0%,
+      rgba(255, 155, 31, 0.45) var(--val),
+      rgba(255, 155, 31, 0) var(--val),
+      rgba(255, 155, 31, 0) 100%
+    ),
+    linear-gradient(
+      90deg,
       var(--accent) 0%,
       var(--accent) var(--val),
       #1b1d24 var(--val),
@@ -149,6 +156,13 @@ input[type="range"]::-moz-range-track {
   height: 16px;
   border-radius: 12px;
   background:
+    linear-gradient(
+      90deg,
+      rgba(255, 155, 31, 0.45) 0%,
+      rgba(255, 155, 31, 0.45) var(--val),
+      rgba(255, 155, 31, 0) var(--val),
+      rgba(255, 155, 31, 0) 100%
+    ),
     linear-gradient(
       90deg,
       var(--accent) 0%,
@@ -168,8 +182,8 @@ input[type="range"]::-webkit-slider-thumb {
   height: 22px;
   width: 12px;
   border-radius: 16px;
-  background: #0c0d11;
-  border: 2px solid #0c0d11;
+  background: #1e1f25;
+  border: 2px solid #1e1f25;
   box-shadow:
     0 6px 14px rgba(0, 0, 0, 0.5),
     inset -3px -3px 6px rgba(0, 0, 0, 0.5),
@@ -182,8 +196,8 @@ input[type="range"]::-moz-range-thumb {
   height: 22px;
   width: 12px;
   border-radius: 16px;
-  background: #0c0d11;
-  border: 2px solid #0c0d11;
+  background: #1e1f25;
+  border: 2px solid #1e1f25;
   box-shadow:
     0 6px 14px rgba(0, 0, 0, 0.5),
     inset -3px -3px 6px rgba(0, 0, 0, 0.5),
