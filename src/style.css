@@ -331,7 +331,8 @@ input[type="range"]::-webkit-slider-thumb {
     0 6px 14px rgba(0, 0, 0, 0.5),
     inset -3px -3px 6px rgba(0, 0, 0, 0.5),
     inset 3px 3px 5px rgba(255, 255, 255, 0.08),
-    0 6px 12px rgba(0, 0, 0, 0.5);
+    0 6px 12px rgba(0, 0, 0, 0.5),
+    0 0 10px rgba(255, 255, 255, 0.6);
   margin-top: -4px;
 }
 
@@ -345,7 +346,8 @@ input[type="range"]::-moz-range-thumb {
     0 6px 14px rgba(0, 0, 0, 0.5),
     inset -3px -3px 6px rgba(0, 0, 0, 0.5),
     inset 3px 3px 5px rgba(255, 255, 255, 0.08),
-    0 6px 12px rgba(0, 0, 0, 0.5);
+    0 6px 12px rgba(0, 0, 0, 0.5),
+    0 0 10px rgba(255, 255, 255, 0.6);
 }
 
 .toggle-row {
@@ -395,7 +397,8 @@ input[type="range"]::-moz-range-thumb {
   box-shadow:
     0 6px 14px rgba(0, 0, 0, 0.5),
     inset 2px 2px 4px rgba(255, 255, 255, 0.06),
-    inset -3px -3px 6px rgba(0, 0, 0, 0.35);
+    inset -3px -3px 6px rgba(0, 0, 0, 0.35),
+    0 0 10px rgba(255, 255, 255, 0.6);
 }
 
 .toggle-labels {
