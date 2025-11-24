@@ -806,6 +806,10 @@ function applyMaterial() {
     meshMaterial.color.set(0x727c8f);
     meshMaterial.roughness = 0.34;
     meshMaterial.metalness = 0.12;
+  } else if (state.material === "light") {
+    meshMaterial.color.set(0xd6d9e0);
+    meshMaterial.roughness = 0.28;
+    meshMaterial.metalness = 0.06;
   }
   meshMaterial.needsUpdate = true;
   if (sculptMesh) {
