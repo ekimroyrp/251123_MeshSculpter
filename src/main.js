@@ -38,6 +38,11 @@ const brushToggle = document.getElementById("brush-toggle");
 const brushList = document.getElementById("brush-list");
 const brushLabel = document.getElementById("brush-label");
 const brushOptionsEls = Array.from(brushList.querySelectorAll(".dropdown-option"));
+const materialDropdown = document.getElementById("material-dropdown");
+const materialToggle = document.getElementById("material-toggle");
+const materialList = document.getElementById("material-list");
+const materialLabel = document.getElementById("material-label");
+const materialOptionsEls = Array.from(materialList.querySelectorAll(".dropdown-option"));
 
 const SIZE_MIN = 0.05;
 const SIZE_MAX = 0.8;
@@ -100,6 +105,7 @@ const state = {
   falloffDisplay: parseFloat(ui.falloff.value),
   resolutionDisplay: 10,
   wireframe: true,
+  material: "dark",
 };
 
 const scene = new THREE.Scene();
@@ -608,6 +614,13 @@ const brushOptions = brushOptionsEls.map((el) => ({
 }));
 brushOptions.forEach((opt) => opt.el.setAttribute("tabindex", "-1"));
 let brushOpen = false;
+const materialOptions = materialOptionsEls.map((el) => ({
+  value: el.dataset.value,
+  label: el.textContent.trim(),
+  el,
+}));
+materialOptions.forEach((opt) => opt.el.setAttribute("tabindex", "-1"));
+let materialOpen = false;
 
 function closeBrushDropdown() {
   brushOpen = false;
@@ -693,12 +706,110 @@ window.addEventListener("pointerdown", (e) => {
   }
 });
 
+function closeMaterialDropdown() {
+  materialOpen = false;
+  materialDropdown.classList.remove("open");
+  materialToggle.setAttribute("aria-expanded", "false");
+  materialOptionsEls.forEach((el) => el.classList.remove("focused"));
+}
+
+function setMaterial(value, close = true) {
+  state.material = value;
+  materialOptions.forEach((opt) => {
+    const selected = opt.value === value;
+    opt.el.classList.toggle("selected", selected);
+    opt.el.setAttribute("aria-selected", selected);
+    if (selected) {
+      materialLabel.textContent = opt.label;
+    }
+  });
+  applyMaterial();
+  if (close) closeMaterialDropdown();
+}
+
+function openMaterialDropdown() {
+  materialOpen = true;
+  materialDropdown.classList.add("open");
+  materialToggle.setAttribute("aria-expanded", "true");
+}
+
+function focusMaterialOption(index) {
+  const clamped = THREE.MathUtils.clamp(index, 0, materialOptions.length - 1);
+  materialOptionsEls.forEach((el, i) => el.classList.toggle("focused", i === clamped));
+  materialOptions[clamped].el.focus();
+}
+
+materialToggle.addEventListener("click", (e) => {
+  e.preventDefault();
+  if (materialOpen) {
+    closeMaterialDropdown();
+    return;
+  }
+  openMaterialDropdown();
+  const selectedIdx = materialOptions.findIndex((o) => o.value === state.material);
+  focusMaterialOption(selectedIdx >= 0 ? selectedIdx : 0);
+});
+
+materialToggle.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === " " || e.key === "Enter") {
+    e.preventDefault();
+    if (!materialOpen) openMaterialDropdown();
+    const selectedIdx = materialOptions.findIndex((o) => o.value === state.material);
+    focusMaterialOption(selectedIdx >= 0 ? selectedIdx : 0);
+  }
+  if (e.key === "Escape") {
+    closeMaterialDropdown();
+  }
+});
+
+materialList.addEventListener("keydown", (e) => {
+  const focusedIdx = materialOptions.findIndex((o) => o.el.classList.contains("focused"));
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    focusMaterialOption(focusedIdx + 1);
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    focusMaterialOption(focusedIdx - 1);
+  } else if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    const idx =
+      focusedIdx >= 0 ? focusedIdx : materialOptions.findIndex((o) => o.value === state.material);
+    setMaterial(materialOptions[Math.max(idx, 0)].value);
+  } else if (e.key === "Escape") {
+    closeMaterialDropdown();
+    materialToggle.focus();
+  }
+});
+
+materialOptions.forEach((opt) => {
+  opt.el.addEventListener("pointerdown", (e) => e.preventDefault());
+  opt.el.addEventListener("click", () => setMaterial(opt.value));
+});
+
+window.addEventListener("pointerdown", (e) => {
+  if (materialOpen && !materialDropdown.contains(e.target)) {
+    closeMaterialDropdown();
+  }
+});
+
 function syncWireframeToggle() {
   ui.wireframe.checked = !state.wireframe;
   ui.wfOn.classList.toggle("active", state.wireframe);
   ui.wfOff.classList.toggle("active", !state.wireframe);
   if (wireframeMesh) {
     wireframeMesh.visible = state.wireframe;
+  }
+}
+
+function applyMaterial() {
+  if (state.material === "dark") {
+    meshMaterial.color.set(0x727c8f);
+    meshMaterial.roughness = 0.34;
+    meshMaterial.metalness = 0.12;
+  }
+  meshMaterial.needsUpdate = true;
+  if (sculptMesh) {
+    sculptMesh.material = meshMaterial;
   }
 }
 
@@ -750,6 +861,7 @@ ui.wireframe.addEventListener("change", (e) => {
 });
 
 setBrush(state.brush, false);
+setMaterial(state.material, false);
 updateSliderLabels();
 setDirectionText();
 syncWireframeToggle();

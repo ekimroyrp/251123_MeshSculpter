@@ -56,6 +56,18 @@
           <label class="label">Falloff <span id="falloff-value"></span></label>
           <input id="falloff" type="range" min="1" max="100" step="1" value="75" />
         </div>
+        <div class="panel-section">
+          <label class="label">Material</label>
+          <div class="dropdown" id="material-dropdown">
+            <button class="dropdown-btn" id="material-toggle" aria-haspopup="listbox" aria-expanded="false">
+              <span id="material-label">Dark</span>
+              <span class="dropdown-caret"></span>
+            </button>
+            <ul class="dropdown-list" id="material-list" role="listbox">
+              <li class="dropdown-option selected" data-value="dark" role="option" aria-selected="true">Dark</li>
+            </ul>
+          </div>
+        </div>
         <div class="panel-section toggle-row">
           <div class="label label-displacement">Wireframe</div>
           <div class="toggle-labels">
