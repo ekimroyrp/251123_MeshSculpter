@@ -10,6 +10,7 @@ const panelHandleBottom = document.getElementById("panel-handle-bottom");
 const overlay = document.getElementById("brush-overlay");
 const overlayCircle = document.getElementById("brush-circle");
 const overlayDot = document.getElementById("brush-dot");
+const eraseButton = document.getElementById("erase-sculpt");
 
 const ui = {
   resolution: document.getElementById("resolution"),
@@ -547,4 +548,9 @@ function frameMesh() {
 resetButton.addEventListener("click", () => {
   frameMesh();
   updateOverlay(getIntersection());
+});
+
+eraseButton.addEventListener("click", () => {
+  createMesh(state.resolution);
+  updateOverlay(null);
 });
