@@ -400,7 +400,7 @@ input[type="range"]::-webkit-slider-thumb {
     inset 3px 3px 5px rgba(255, 255, 255, 0.08),
     0 6px 12px rgba(0, 0, 0, 0.5),
     0 0 10px rgba(247, 108, 131, 0.7);
-  margin-top: -5px;
+  margin-top: -4px;
 }
 
 input[type="range"]::-moz-range-thumb {
@@ -415,6 +415,7 @@ input[type="range"]::-moz-range-thumb {
     inset 3px 3px 5px rgba(255, 255, 255, 0.08),
     0 6px 12px rgba(0, 0, 0, 0.5),
     0 0 10px rgba(247, 108, 131, 0.7);
+  margin-top: -4px;
 }
 
 .toggle-row {
