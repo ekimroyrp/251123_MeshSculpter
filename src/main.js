@@ -98,11 +98,13 @@ const tempVec = new THREE.Vector3();
 const localPoint = new THREE.Vector3();
 const vertex = new THREE.Vector3();
 const normal = new THREE.Vector3();
+const strokePoint = new THREE.Vector3();
 const geometryCache = new Map();
 let sculptMesh = null;
 let wireframeMesh = null;
 let isPointerDown = false;
 let sculpting = false;
+let lastStrokePoint = null;
 
 function buildSphereGeometry(level) {
   if (geometryCache.has(level)) {
@@ -216,6 +218,23 @@ function applySculpt(worldPoint) {
   geometry.computeBoundingSphere();
 }
 
+function applyInterpolatedStroke(prev, current) {
+  const distance = prev.distanceTo(current);
+  if (distance === 0) {
+    applySculpt(current);
+    return;
+  }
+
+  const spacing = Math.max(0.002, state.size * 0.08);
+  const steps = Math.max(6, Math.ceil(distance / spacing));
+
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    strokePoint.lerpVectors(prev, current, t);
+    applySculpt(strokePoint);
+  }
+}
+
 function onPointerDown(event) {
   if (event.target.closest && event.target.closest(".ui-panel")) return;
   isPointerDown = true;
@@ -223,6 +242,7 @@ function onPointerDown(event) {
   const hit = getIntersection();
   sculpting = Boolean(hit);
   controls.enabled = !sculpting;
+  lastStrokePoint = hit ? hit.point.clone() : null;
   if (hit) applySculpt(hit.point);
   updateOverlay(hit);
 }
@@ -236,7 +256,12 @@ function onPointerMove(event) {
   const hit = getIntersection();
 
   if (isPointerDown && sculpting && hit) {
-    applySculpt(hit.point);
+    if (lastStrokePoint) {
+      applyInterpolatedStroke(lastStrokePoint, hit.point);
+    } else {
+      applySculpt(hit.point);
+    }
+    lastStrokePoint = hit.point.clone();
   }
 
   updateOverlay(hit);
@@ -248,6 +273,7 @@ function onPointerUp(event) {
   controls.enabled = true;
   updatePointer(event);
   updateOverlay(getIntersection());
+  lastStrokePoint = null;
 }
 
 renderer.domElement.addEventListener("pointerdown", onPointerDown);
