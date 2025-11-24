@@ -300,23 +300,30 @@ let draggingPanel = false;
 const dragOffset = { x: 0, y: 0 };
 
 panelHandle.addEventListener("pointerdown", (event) => {
-  draggingPanel = true;
   const rect = panel.getBoundingClientRect();
+  // Seed explicit position so it does not jump from right-anchored defaults.
+  panel.style.left = `${rect.left}px`;
+  panel.style.top = `${rect.top}px`;
+  panel.style.right = "auto";
+  panel.style.bottom = "auto";
+
+  draggingPanel = true;
   dragOffset.x = event.clientX - rect.left;
   dragOffset.y = event.clientY - rect.top;
-  panel.setPointerCapture(event.pointerId);
 });
 
-panelHandle.addEventListener("pointermove", (event) => {
+window.addEventListener("pointermove", (event) => {
   if (!draggingPanel) return;
   const x = event.clientX - dragOffset.x;
   const y = event.clientY - dragOffset.y;
   panel.style.left = `${x}px`;
   panel.style.top = `${y}px`;
-  panel.style.right = "auto";
 });
 
-panelHandle.addEventListener("pointerup", (event) => {
+window.addEventListener("pointerup", () => {
   draggingPanel = false;
-  panel.releasePointerCapture(event.pointerId);
+});
+
+window.addEventListener("pointercancel", () => {
+  draggingPanel = false;
 });
