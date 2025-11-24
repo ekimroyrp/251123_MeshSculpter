@@ -203,6 +203,7 @@ select option:hover {
   border-left: 2px solid var(--accent-strong);
   border-bottom: 2px solid var(--accent-strong);
   transform: translate(-50%, -50%) rotate(-45deg);
+  transition: transform 0.2s ease;
 }
 
 .dropdown-list {
@@ -227,6 +228,10 @@ select option:hover {
 
 .dropdown.open .dropdown-list {
   display: block;
+}
+
+.dropdown.open .dropdown-caret::after {
+  transform: translate(-50%, -50%) rotate(135deg);
 }
 
 .dropdown-option {
