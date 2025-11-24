@@ -431,8 +431,9 @@ function applySculpt(worldPoint, strengthOverride, affectedSet) {
       } else if (state.brush === "twist") {
         normal.fromBufferAttribute(normals, i).normalize();
         vertex.sub(localPoint);
+        const twistSign = -state.direction; // flip so Out = clockwise, In = counter-clockwise
         const angle = THREE.MathUtils.degToRad(
-          twistDegrees(strengthOverride ?? state.strengthDisplay) * influence * state.direction,
+          twistDegrees(strengthOverride ?? state.strengthDisplay) * influence * twistSign,
         );
         tempQuat.setFromAxisAngle(normal, angle);
         vertex.applyQuaternion(tempQuat).add(localPoint);
