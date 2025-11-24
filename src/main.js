@@ -1,6 +1,7 @@
 import "./style.css";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 const canvasHost = document.getElementById("canvas-host");
 const panel = document.getElementById("panel");
@@ -80,9 +81,12 @@ function buildSphereGeometry(level) {
   const detail = THREE.MathUtils.clamp(level, 1, 3);
   const base = new THREE.IcosahedronGeometry(1, detail);
 
-  base.computeVertexNormals();
-  geometryCache.set(level, base);
-  return base.clone();
+  // Weld to keep vertices shared across faces during sculpting.
+  const welded = mergeVertices(base, 1e-5);
+
+  welded.computeVertexNormals();
+  geometryCache.set(level, welded);
+  return welded.clone();
 }
 
 function createMesh(level) {
