@@ -359,11 +359,31 @@ function applyInterpolatedStroke(prev, current) {
   const steps = Math.max(6, Math.ceil(distance / spacing));
   const strengthPerStep = state.strength / steps;
   const affected = new Set();
+  const samples = [];
 
   for (let i = 1; i <= steps; i++) {
     const t = i / steps;
-    strokePoint.lerpVectors(prev, current, t);
-    applySculpt(strokePoint, strengthPerStep, affected);
+    samples.push(strokePoint.clone().lerpVectors(prev, current, t));
+  }
+
+  // Smooth samples by blending with the previous two to reduce spikes on slow drags.
+  for (let i = 0; i < samples.length; i++) {
+    const a = samples[i];
+    const b = i > 0 ? samples[i - 1] : null;
+    const c = i > 1 ? samples[i - 2] : null;
+    const blended = new THREE.Vector3();
+    let count = 1;
+    blended.add(a);
+    if (b) {
+      blended.add(b);
+      count++;
+    }
+    if (c) {
+      blended.add(c);
+      count++;
+    }
+    blended.divideScalar(count);
+    applySculpt(blended, strengthPerStep, affected);
   }
 
   applyRelax(affected, sculptMesh.geometry);
