@@ -244,6 +244,14 @@ function syncWireframeToggle() {
   }
 }
 
+function updateRangeFill(input) {
+  const min = parseFloat(input.min);
+  const max = parseFloat(input.max);
+  const val = parseFloat(input.value);
+  const pct = ((val - min) / (max - min)) * 100;
+  input.style.setProperty("--val", `${pct}%`);
+}
+
 ui.resolution.addEventListener("change", (e) => {
   state.resolution = parseInt(e.target.value, 10);
   createMesh(state.resolution);
@@ -261,16 +269,19 @@ ui.displacement.addEventListener("change", (e) => {
 ui.strength.addEventListener("input", (e) => {
   state.strength = parseFloat(e.target.value);
   updateSliderLabels();
+  updateRangeFill(ui.strength);
 });
 
 ui.size.addEventListener("input", (e) => {
   state.size = parseFloat(e.target.value);
   updateSliderLabels();
+  updateRangeFill(ui.size);
 });
 
 ui.falloff.addEventListener("input", (e) => {
   state.falloff = parseFloat(e.target.value);
   updateSliderLabels();
+  updateRangeFill(ui.falloff);
 });
 
 ui.wireframe.addEventListener("change", (e) => {
@@ -281,6 +292,9 @@ ui.wireframe.addEventListener("change", (e) => {
 updateSliderLabels();
 setDirectionText();
 syncWireframeToggle();
+updateRangeFill(ui.strength);
+updateRangeFill(ui.size);
+updateRangeFill(ui.falloff);
 
 let draggingPanel = false;
 const dragOffset = { x: 0, y: 0 };
