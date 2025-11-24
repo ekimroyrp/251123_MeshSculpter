@@ -153,6 +153,7 @@ let wireframeMesh = null;
 let isPointerDown = false;
 let sculpting = false;
 let lastStrokePoint = null;
+let adjacencyMap = null;
 
 function buildSphereGeometry(level) {
   if (geometryCache.has(level)) {
@@ -197,6 +198,8 @@ function createMesh(level) {
 
   scene.add(sculptMesh);
   scene.add(wireframeMesh);
+
+  adjacencyMap = buildAdjacency(geometry);
 }
 
 createMesh(state.resolution);
@@ -218,6 +221,23 @@ function worldToScreen(vec) {
   screenPos.x = (tempVec.x * 0.5 + 0.5) * renderer.domElement.clientWidth;
   screenPos.y = (-tempVec.y * 0.5 + 0.5) * renderer.domElement.clientHeight;
   return screenPos.clone();
+}
+
+function buildAdjacency(geometry) {
+  const adj = new Map();
+  const index = geometry.index;
+  if (!index) return adj;
+  const arr = index.array;
+  for (let i = 0; i < arr.length; i += 3) {
+    const a = arr[i];
+    const b = arr[i + 1];
+    const c = arr[i + 2];
+    [[a, b], [b, c], [c, a]].forEach(([u, v]) => {
+      if (!adj.has(u)) adj.set(u, new Set());
+      adj.get(u).add(v);
+    });
+  }
+  return adj;
 }
 
 function updateOverlay(hit) {
@@ -261,7 +281,33 @@ function updateOverlay(hit) {
   overlayDot.style.opacity = "1";
 }
 
-function applySculpt(worldPoint, strengthOverride) {
+function applyRelax(affected, geometry) {
+  if (!adjacencyMap || !affected || !affected.size) return;
+  const position = geometry.attributes.position;
+  const newPositions = new Map();
+  affected.forEach((idx) => {
+    const neighbors = adjacencyMap.get(idx);
+    if (!neighbors || neighbors.size === 0) return;
+    vertex.fromBufferAttribute(position, idx);
+    const avg = new THREE.Vector3();
+    neighbors.forEach((n) => {
+      tempVec.fromBufferAttribute(position, n);
+      avg.add(tempVec);
+    });
+    avg.divideScalar(neighbors.size);
+    const smoothed = vertex.clone().lerp(avg, 0.35);
+    newPositions.set(idx, smoothed);
+  });
+  newPositions.forEach((vec, idx) => {
+    position.setXYZ(idx, vec.x, vec.y, vec.z);
+  });
+  position.needsUpdate = true;
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  geometry.attributes.normal.needsUpdate = true;
+}
+
+function applySculpt(worldPoint, strengthOverride, affectedSet) {
   const geometry = sculptMesh.geometry;
   const position = geometry.attributes.position;
   const normals = geometry.attributes.normal;
@@ -292,6 +338,7 @@ function applySculpt(worldPoint, strengthOverride) {
       normal.fromBufferAttribute(normals, i);
       vertex.addScaledVector(normal, influence * strength);
       position.setXYZ(i, vertex.x, vertex.y, vertex.z);
+      affectedSet?.add(i);
     }
   }
 
@@ -311,12 +358,15 @@ function applyInterpolatedStroke(prev, current) {
   const spacing = Math.max(0.002, state.size * 0.08);
   const steps = Math.max(6, Math.ceil(distance / spacing));
   const strengthPerStep = state.strength / steps;
+  const affected = new Set();
 
   for (let i = 1; i <= steps; i++) {
     const t = i / steps;
     strokePoint.lerpVectors(prev, current, t);
-    applySculpt(strokePoint, strengthPerStep);
+    applySculpt(strokePoint, strengthPerStep, affected);
   }
+
+  applyRelax(affected, sculptMesh.geometry);
 }
 
 function onPointerDown(event) {
@@ -327,7 +377,11 @@ function onPointerDown(event) {
   sculpting = Boolean(hit);
   controls.enabled = !sculpting;
   lastStrokePoint = hit ? hit.point.clone() : null;
-  if (hit) applySculpt(hit.point);
+  if (hit) {
+    const affected = new Set();
+    applySculpt(hit.point, undefined, affected);
+    applyRelax(affected, sculptMesh.geometry);
+  }
   updateOverlay(hit);
 }
 
