@@ -75,11 +75,13 @@ body {
 }
 
 .action-button:hover {
-  border-color: var(--accent);
+  border-color: transparent;
+  background: linear-gradient(90deg, #f0284b, #f76c83);
+  color: #0f1014;
   box-shadow:
-    inset 4px 4px 8px var(--shadow-dark),
-    inset -4px -4px 8px var(--shadow-light),
-    0 0 0 1px rgba(240, 40, 75, 0.25);
+    inset 4px 4px 8px rgba(0, 0, 0, 0.25),
+    inset -4px -4px 8px rgba(255, 255, 255, 0.06),
+    0 6px 14px rgba(0, 0, 0, 0.25);
 }
 
 .action-button:active {
