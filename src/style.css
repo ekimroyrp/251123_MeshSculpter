@@ -277,15 +277,15 @@ input[type="range"]::-webkit-slider-runnable-track {
   background:
     linear-gradient(
       90deg,
-      rgba(240, 40, 75, 0.45) 0%,
-      rgba(240, 40, 75, 0.45) var(--val),
-      rgba(240, 40, 75, 0) var(--val),
-      rgba(240, 40, 75, 0) 100%
+      rgba(240, 40, 75, 0.35) 0%,
+      rgba(240, 40, 75, 0.35) var(--val),
+      rgba(255, 255, 255, 0) var(--val),
+      rgba(255, 255, 255, 0) 100%
     ),
     linear-gradient(
       90deg,
       var(--accent) 0%,
-      var(--accent) var(--val),
+      #ffffff var(--val),
       #1b1d24 var(--val),
       #1b1d24 100%
     );
@@ -301,15 +301,15 @@ input[type="range"]::-moz-range-track {
   background:
     linear-gradient(
       90deg,
-      rgba(240, 40, 75, 0.45) 0%,
-      rgba(240, 40, 75, 0.45) var(--val),
-      rgba(240, 40, 75, 0) var(--val),
-      rgba(240, 40, 75, 0) 100%
+      rgba(240, 40, 75, 0.35) 0%,
+      rgba(240, 40, 75, 0.35) var(--val),
+      rgba(255, 255, 255, 0) var(--val),
+      rgba(255, 255, 255, 0) 100%
     ),
     linear-gradient(
       90deg,
       var(--accent) 0%,
-      var(--accent) var(--val),
+      #ffffff var(--val),
       #1b1d24 var(--val),
       #1b1d24 100%
     );
