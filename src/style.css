@@ -323,17 +323,20 @@ select option:hover {
 
 .dropdown-option:hover,
 .dropdown-option.focused {
+  color: var(--accent-strong);
   box-shadow:
     inset 6px 6px 10px rgba(0, 0, 0, 0.45),
-    inset -6px -6px 10px rgba(255, 255, 255, 0.06);
+    inset -6px -6px 10px rgba(255, 255, 255, 0.06),
+    inset 0 0 0 2px rgba(247, 108, 131, 0.7),
+    inset 0 0 14px rgba(240, 40, 75, 0.6);
 }
 
 .dropdown-option.selected {
-  background: linear-gradient(145deg, var(--accent), var(--accent-strong));
-  color: #0f1014;
+  background: linear-gradient(145deg, #15171d, #0f1014);
+  color: var(--text);
   box-shadow:
-    inset 4px 4px 8px rgba(0, 0, 0, 0.35),
-    inset -4px -4px 8px rgba(255, 255, 255, 0.08);
+    inset 6px 6px 10px rgba(0, 0, 0, 0.35),
+    inset -6px -6px 10px rgba(255, 255, 255, 0.03);
 }
 
 input[type="range"] {
