@@ -7,6 +7,8 @@ const canvasHost = document.getElementById("canvas-host");
 const panel = document.getElementById("panel");
 const panelHandle = document.getElementById("panel-handle");
 const panelHandleBottom = document.getElementById("panel-handle-bottom");
+const overlay = document.getElementById("brush-overlay");
+const overlayCircle = document.getElementById("brush-circle");
 
 const ui = {
   resolution: document.getElementById("resolution"),
@@ -91,6 +93,8 @@ const wireMaterial = new THREE.MeshBasicMaterial({
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
+const screenPos = new THREE.Vector2();
+const tempVec = new THREE.Vector3();
 const localPoint = new THREE.Vector3();
 const vertex = new THREE.Vector3();
 const normal = new THREE.Vector3();
@@ -106,7 +110,7 @@ function buildSphereGeometry(level) {
   }
 
   // Start with an icosahedron and increase detail per level (Level 1 = detail 1).
-  const detail = THREE.MathUtils.clamp(level, 1, 20);
+  const detail = THREE.MathUtils.clamp(level, 1, 30);
   const base = new THREE.IcosahedronGeometry(1, detail);
 
   // Weld to keep vertices shared across faces during sculpting.
@@ -148,6 +152,39 @@ function getIntersection() {
   return hits.length ? hits[0] : null;
 }
 
+function worldToScreen(vec) {
+  tempVec.copy(vec).project(camera);
+  screenPos.x = (tempVec.x * 0.5 + 0.5) * renderer.domElement.clientWidth;
+  screenPos.y = (-tempVec.y * 0.5 + 0.5) * renderer.domElement.clientHeight;
+  return screenPos.clone();
+}
+
+function updateOverlay(hit) {
+  if (!hit) {
+    overlayCircle.style.opacity = "0";
+    return;
+  }
+  const center = worldToScreen(hit.point);
+
+  // Build a tangent direction for the brush radius on the surface.
+  normal.copy(hit.face.normal).transformDirection(sculptMesh.matrixWorld);
+  const fallback = Math.abs(normal.x) < 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+  const tangent = new THREE.Vector3().crossVectors(normal, fallback).normalize();
+  tangent.multiplyScalar(state.size);
+
+  const edgeWorld = tempVec.copy(hit.point).add(tangent);
+  const edge = worldToScreen(edgeWorld);
+
+  const radius = Math.hypot(edge.x - center.x, edge.y - center.y);
+
+  overlay.setAttribute("width", `${renderer.domElement.clientWidth}`);
+  overlay.setAttribute("height", `${renderer.domElement.clientHeight}`);
+  overlayCircle.setAttribute("cx", `${center.x}`);
+  overlayCircle.setAttribute("cy", `${center.y}`);
+  overlayCircle.setAttribute("r", `${radius}`);
+  overlayCircle.style.opacity = "1";
+}
+
 function applySculpt(worldPoint) {
   const geometry = sculptMesh.geometry;
   const position = geometry.attributes.position;
@@ -187,24 +224,36 @@ function onPointerDown(event) {
   sculpting = Boolean(hit);
   controls.enabled = !sculpting;
   if (hit) applySculpt(hit.point);
+  updateOverlay(hit);
 }
 
 function onPointerMove(event) {
-  if (!isPointerDown || !sculpting) return;
+  if (event.target.closest && event.target.closest(".ui-panel")) {
+    updateOverlay(null);
+    return;
+  }
   updatePointer(event);
   const hit = getIntersection();
-  if (hit) applySculpt(hit.point);
+
+  if (isPointerDown && sculpting && hit) {
+    applySculpt(hit.point);
+  }
+
+  updateOverlay(hit);
 }
 
-function onPointerUp() {
+function onPointerUp(event) {
   isPointerDown = false;
   sculpting = false;
   controls.enabled = true;
+  updatePointer(event);
+  updateOverlay(getIntersection());
 }
 
 renderer.domElement.addEventListener("pointerdown", onPointerDown);
 window.addEventListener("pointermove", onPointerMove);
 window.addEventListener("pointerup", onPointerUp);
+renderer.domElement.addEventListener("pointerleave", () => updateOverlay(null));
 
 function resize() {
   const width = window.innerWidth;
@@ -212,6 +261,8 @@ function resize() {
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
   renderer.setSize(width, height);
+  overlay.setAttribute("width", `${width}`);
+  overlay.setAttribute("height", `${height}`);
 }
 
 window.addEventListener("resize", resize);
