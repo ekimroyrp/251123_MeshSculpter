@@ -104,8 +104,8 @@ const state = {
   falloff: displayToFalloff(parseFloat(ui.falloff.value)),
   falloffDisplay: parseFloat(ui.falloff.value),
   resolutionDisplay: 10,
-  wireframe: true,
-  material: "dark",
+  wireframe: false,
+  material: "light",
 };
 
 const scene = new THREE.Scene();
@@ -138,13 +138,13 @@ const light = new THREE.DirectionalLight(0xffffff, 1.15);
 light.position.set(3, 4, 2);
 scene.add(light);
 // Fill and ambient to keep the backside visible.
-const fill = new THREE.HemisphereLight(0x4d5268, 0x0f1016, 1.2);
+const fill = new THREE.HemisphereLight(0x4d5268, 0x0f1016, 1.25);
 scene.add(fill);
-const ambient = new THREE.AmbientLight(0x1e222c, 0.55);
+const ambient = new THREE.AmbientLight(0x1e222c, 0.5);
 scene.add(ambient);
-// Stronger rim from behind to lift silhouettes without flattening.
+// Gentle rim from behind to lift silhouettes without flattening.
 const rim = new THREE.DirectionalLight(0x9aa9c8, 0.55);
-rim.position.set(-3, -2, -2.5);
+rim.position.set(-3, -2, -2);
 scene.add(rim);
 
 const meshMaterial = new THREE.MeshStandardMaterial({
