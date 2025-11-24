@@ -131,8 +131,15 @@ renderer.domElement.addEventListener("contextmenu", (e) => e.preventDefault());
 const light = new THREE.DirectionalLight(0xffffff, 1.1);
 light.position.set(3, 4, 2);
 scene.add(light);
-const fill = new THREE.HemisphereLight(0x444657, 0x0c0c10, 0.65);
+// Fill and ambient to keep the backside visible.
+const fill = new THREE.HemisphereLight(0x4d5268, 0x0f1016, 0.9);
 scene.add(fill);
+const ambient = new THREE.AmbientLight(0x1e222c, 0.32);
+scene.add(ambient);
+// Gentle rim from behind to lift silhouettes without flattening.
+const rim = new THREE.DirectionalLight(0x9aa9c8, 0.35);
+rim.position.set(-3, -2, -2);
+scene.add(rim);
 
 const meshMaterial = new THREE.MeshStandardMaterial({
   color: 0x727c8f,
