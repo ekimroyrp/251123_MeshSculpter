@@ -50,6 +50,13 @@ body {
   opacity: 0;
 }
 
+#falloff-circle {
+  fill: none;
+  stroke: #f76c83;
+  stroke-width: 1.5;
+  opacity: 0;
+}
+
 #brush-dot {
   fill: #f0284b;
   opacity: 0;

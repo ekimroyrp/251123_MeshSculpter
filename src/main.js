@@ -9,6 +9,7 @@ const panelHandle = document.getElementById("panel-handle");
 const panelHandleBottom = document.getElementById("panel-handle-bottom");
 const overlay = document.getElementById("brush-overlay");
 const overlayCircle = document.getElementById("brush-circle");
+const falloffCircle = document.getElementById("falloff-circle");
 const overlayDot = document.getElementById("brush-dot");
 const eraseButton = document.getElementById("erase-sculpt");
 
@@ -34,13 +35,53 @@ const brushList = document.getElementById("brush-list");
 const brushLabel = document.getElementById("brush-label");
 const brushOptionsEls = Array.from(brushList.querySelectorAll(".dropdown-option"));
 
+const SIZE_MIN = 0.05;
+const SIZE_MAX = 0.8;
+const STRENGTH_MIN = 0.01;
+const STRENGTH_MAX = 0.25;
+const FALLOFF_MIN = 0;
+const FALLOFF_MAX = 1;
+
+function sizeToDisplay(size) {
+  const t = (size - SIZE_MIN) / (SIZE_MAX - SIZE_MIN);
+  return Math.round(1 + t * 99);
+}
+
+function displayToSize(displayValue) {
+  const t = (displayValue - 1) / 99;
+  return SIZE_MIN + t * (SIZE_MAX - SIZE_MIN);
+}
+
+function strengthToDisplay(strength) {
+  const t = (strength - STRENGTH_MIN) / (STRENGTH_MAX - STRENGTH_MIN);
+  return Math.round(1 + t * 99);
+}
+
+function displayToStrength(displayValue) {
+  const t = (displayValue - 1) / 99;
+  return STRENGTH_MIN + t * (STRENGTH_MAX - STRENGTH_MIN);
+}
+
+function falloffToDisplay(falloff) {
+  const t = (falloff - FALLOFF_MIN) / (FALLOFF_MAX - FALLOFF_MIN);
+  return Math.round(1 + t * 99);
+}
+
+function displayToFalloff(displayValue) {
+  const t = (displayValue - 1) / 99;
+  return FALLOFF_MIN + t * (FALLOFF_MAX - FALLOFF_MIN);
+}
+
 const state = {
   resolution: 10,
   brush: "default",
   direction: 1, // 1 = add, -1 = subtract
-  strength: parseFloat(ui.strength.value),
-  size: parseFloat(ui.size.value),
-  falloff: parseFloat(ui.falloff.value),
+  strength: displayToStrength(parseFloat(ui.strength.value)),
+  strengthDisplay: parseFloat(ui.strength.value),
+  size: displayToSize(parseFloat(ui.size.value)),
+  sizeDisplay: parseFloat(ui.size.value),
+  falloff: displayToFalloff(parseFloat(ui.falloff.value)),
+  falloffDisplay: parseFloat(ui.falloff.value),
   resolutionDisplay: 10,
   wireframe: true,
 };
@@ -177,6 +218,7 @@ function worldToScreen(vec) {
 function updateOverlay(hit) {
   if (!hit) {
     overlayCircle.style.opacity = "0";
+    falloffCircle.style.opacity = "0";
     overlayDot.style.opacity = "0";
     return;
   }
@@ -199,6 +241,15 @@ function updateOverlay(hit) {
   overlayCircle.setAttribute("cy", `${center.y}`);
   overlayCircle.setAttribute("r", `${radius}`);
   overlayCircle.style.opacity = "1";
+
+  // Falloff circle shrinks from size radius (display 1) to 0 (display 100).
+  const falloffRatio = 1 - (state.falloffDisplay - 1) / 99; // 1 -> full, 100 -> 0
+  const falloffRadius = Math.max(0, radius * falloffRatio);
+  falloffCircle.setAttribute("cx", `${center.x}`);
+  falloffCircle.setAttribute("cy", `${center.y}`);
+  falloffCircle.setAttribute("r", `${falloffRadius}`);
+  falloffCircle.style.opacity = falloffRadius > 0 ? "1" : "0";
+
   overlayDot.setAttribute("cx", `${center.x}`);
   overlayDot.setAttribute("cy", `${center.y}`);
   overlayDot.setAttribute("r", "4");
@@ -322,9 +373,9 @@ animate();
 
 function updateSliderLabels() {
   ui.resolutionValue.textContent = state.resolution;
-  ui.strengthValue.textContent = state.strength.toFixed(3);
-  ui.sizeValue.textContent = state.size.toFixed(2);
-  ui.falloffValue.textContent = state.falloff.toFixed(2);
+  ui.strengthValue.textContent = state.strengthDisplay.toFixed(0);
+  ui.sizeValue.textContent = state.sizeDisplay.toFixed(0);
+  ui.falloffValue.textContent = state.falloffDisplay.toFixed(0);
 }
 
 function setDirectionText() {
@@ -462,19 +513,22 @@ ui.displacement.addEventListener("change", (e) => {
 });
 
 ui.strength.addEventListener("input", (e) => {
-  state.strength = parseFloat(e.target.value);
+  state.strengthDisplay = parseFloat(e.target.value);
+  state.strength = displayToStrength(state.strengthDisplay);
   updateSliderLabels();
   updateRangeFill(ui.strength);
 });
 
 ui.size.addEventListener("input", (e) => {
-  state.size = parseFloat(e.target.value);
+  state.sizeDisplay = parseFloat(e.target.value);
+  state.size = displayToSize(state.sizeDisplay);
   updateSliderLabels();
   updateRangeFill(ui.size);
 });
 
 ui.falloff.addEventListener("input", (e) => {
-  state.falloff = parseFloat(e.target.value);
+  state.falloffDisplay = parseFloat(e.target.value);
+  state.falloff = displayToFalloff(state.falloffDisplay);
   updateSliderLabels();
   updateRangeFill(ui.falloff);
 });
