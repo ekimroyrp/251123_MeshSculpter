@@ -236,6 +236,10 @@ input[type="range"]::-moz-range-thumb {
   color: var(--accent-strong);
 }
 
+#wireframe {
+  accent-color: var(--accent);
+}
+
 #strength-value,
 #size-value,
 #falloff-value {

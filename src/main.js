@@ -19,6 +19,9 @@ const ui = {
   falloffValue: document.getElementById("falloff-value"),
   dispAdd: document.getElementById("disp-add"),
   dispSub: document.getElementById("disp-sub"),
+  wireframe: document.getElementById("wireframe"),
+  wfOn: document.getElementById("wf-on"),
+  wfOff: document.getElementById("wf-off"),
 };
 
 const state = {
@@ -28,6 +31,7 @@ const state = {
   strength: parseFloat(ui.strength.value),
   size: parseFloat(ui.size.value),
   falloff: parseFloat(ui.falloff.value),
+  wireframe: false,
 };
 
 const scene = new THREE.Scene();
@@ -48,7 +52,13 @@ renderer.domElement.style.touchAction = "none";
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.enablePan = false;
+controls.enablePan = true;
+controls.mouseButtons = {
+  LEFT: THREE.MOUSE.ROTATE,
+  MIDDLE: THREE.MOUSE.DOLLY,
+  RIGHT: THREE.MOUSE.PAN,
+};
+renderer.domElement.addEventListener("contextmenu", (e) => e.preventDefault());
 
 const light = new THREE.DirectionalLight(0xffffff, 1.1);
 light.position.set(3, 4, 2);
@@ -61,6 +71,16 @@ const meshMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.34,
   metalness: 0.12,
 });
+const wireMaterial = new THREE.MeshBasicMaterial({
+  color: 0x555a63,
+  wireframe: true,
+  transparent: true,
+  opacity: 0.7,
+  depthWrite: false,
+  polygonOffset: true,
+  polygonOffsetFactor: -1,
+  polygonOffsetUnits: -1,
+});
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
@@ -69,6 +89,7 @@ const vertex = new THREE.Vector3();
 const normal = new THREE.Vector3();
 const geometryCache = new Map();
 let sculptMesh = null;
+let wireframeMesh = null;
 let isPointerDown = false;
 let sculpting = false;
 
@@ -94,9 +115,16 @@ function createMesh(level) {
     sculptMesh.geometry.dispose();
     scene.remove(sculptMesh);
   }
+  if (wireframeMesh) {
+    scene.remove(wireframeMesh);
+  }
   const geometry = buildSphereGeometry(level);
   sculptMesh = new THREE.Mesh(geometry, meshMaterial);
+  wireframeMesh = new THREE.Mesh(geometry, wireMaterial);
+  wireframeMesh.visible = state.wireframe;
+
   scene.add(sculptMesh);
+  scene.add(wireframeMesh);
 }
 
 createMesh(state.resolution);
@@ -207,6 +235,15 @@ function setDirectionText() {
   }
 }
 
+function syncWireframeToggle() {
+  ui.wireframe.checked = !state.wireframe;
+  ui.wfOn.classList.toggle("active", state.wireframe);
+  ui.wfOff.classList.toggle("active", !state.wireframe);
+  if (wireframeMesh) {
+    wireframeMesh.visible = state.wireframe;
+  }
+}
+
 ui.resolution.addEventListener("change", (e) => {
   state.resolution = parseInt(e.target.value, 10);
   createMesh(state.resolution);
@@ -236,8 +273,14 @@ ui.falloff.addEventListener("input", (e) => {
   updateSliderLabels();
 });
 
+ui.wireframe.addEventListener("change", (e) => {
+  state.wireframe = !e.target.checked;
+  syncWireframeToggle();
+});
+
 updateSliderLabels();
 setDirectionText();
+syncWireframeToggle();
 
 let draggingPanel = false;
 const dragOffset = { x: 0, y: 0 };

@@ -17,6 +17,7 @@ MeshSculpter is a prototype toolkit for interactive mesh sculpting experiments, 
 
 ## Controls
 - Click-drag on empty canvas: orbit camera
+- Right-click drag on empty canvas: pan camera
 - Click-drag on mesh: sculpt using current brush settings
 - Resolution: Level 1 (base), Level 2, Level 3 subdivision
 - Brush: Default (normal displacement)
@@ -24,3 +25,4 @@ MeshSculpter is a prototype toolkit for interactive mesh sculpting experiments, 
 - Strength: displacement magnitude
 - Size: brush radius on the mesh surface
 - Falloff: softens displacement toward the brush edge
+- Wireframe toggle: show/hide overlaid wireframe
