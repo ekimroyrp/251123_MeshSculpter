@@ -105,7 +105,7 @@ const state = {
   falloffDisplay: parseFloat(ui.falloff.value),
   resolutionDisplay: 10,
   wireframe: false,
-  material: "light",
+  material: "clay",
 };
 
 const scene = new THREE.Scene();
