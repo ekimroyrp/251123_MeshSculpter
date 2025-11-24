@@ -271,7 +271,7 @@ select option:hover {
   content: "";
   position: absolute;
   top: 50%;
-  left: 50%;
+  left: 52%;
   width: 6px;
   height: 6px;
   border-left: 2px solid var(--accent-strong);
