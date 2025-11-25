@@ -176,6 +176,7 @@ const tempVec = new THREE.Vector3();
 const localPoint = new THREE.Vector3();
 const vertex = new THREE.Vector3();
 const normal = new THREE.Vector3();
+const radialDir = new THREE.Vector3();
 const tempQuat = new THREE.Quaternion();
 const strokePoint = new THREE.Vector3();
 const geometryCache = new Map();
@@ -694,6 +695,28 @@ function applySculpt(worldPoint, strengthOverride, affectedSet) {
         );
         tempQuat.setFromAxisAngle(normal, angle);
         vertex.applyQuaternion(tempQuat).add(localPoint);
+        position.setXYZ(i, vertex.x, vertex.y, vertex.z);
+        affectedSet?.add(i);
+        strokeModified = true;
+      } else if (state.brush === "inflate") {
+        normal.fromBufferAttribute(normals, i).normalize();
+        // Blend surface normal with radial direction to bulge out more than Sculpt.
+        radialDir.copy(vertex).sub(localPoint);
+        if (radialDir.lengthSq() > 1e-6) {
+          radialDir.normalize();
+          normal.addScaledVector(radialDir, 1.6).normalize();
+        }
+        // Stronger inflation with a larger clamp so it visibly balloons.
+        const radialBoost = Math.max(0, 1 - dist / brushSize);
+        const maxStep = brushSize * 1.6;
+        // Slightly non-linear falloff to keep the center punchier.
+        const shapedInfluence = influence * influence;
+        const delta = THREE.MathUtils.clamp(
+          shapedInfluence * strength * (3.0 + radialBoost * 3.5),
+          -maxStep,
+          maxStep,
+        );
+        vertex.addScaledVector(normal, delta);
         position.setXYZ(i, vertex.x, vertex.y, vertex.z);
         affectedSet?.add(i);
         strokeModified = true;
