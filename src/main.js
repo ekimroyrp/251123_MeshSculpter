@@ -15,6 +15,7 @@ const falloffCircle = document.getElementById("falloff-circle");
 const overlayDot = document.getElementById("brush-dot");
 const meshStats = document.getElementById("mesh-stats");
 const eraseButton = document.getElementById("erase-sculpt");
+const sharpenButton = document.getElementById("sharpen-mesh");
 const redoButton = document.getElementById("redo-sculpt");
 const smoothButton = document.getElementById("smooth-mesh");
 const subdivideButton = document.getElementById("subdivide-mesh");
@@ -447,6 +448,41 @@ function applySmoothing(iterations) {
       position.setXYZ(idx, vec.x, vec.y, vec.z);
     });
   }
+  position.needsUpdate = true;
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  geometry.attributes.normal.needsUpdate = true;
+}
+
+function applySharpening(iterations) {
+  if (!adjacencyMap || iterations <= 0) return;
+  const geometry = sculptMesh.geometry;
+  const position = geometry.attributes.position;
+  const temp = new Map();
+  const strength = 0.35;
+
+  for (let iter = 0; iter < iterations; iter++) {
+    temp.clear();
+    for (let i = 0; i < position.count; i++) {
+      const neighbors = adjacencyMap.get(i);
+      if (!neighbors || neighbors.size === 0) continue;
+      vertex.fromBufferAttribute(position, i);
+      const avg = new THREE.Vector3();
+      neighbors.forEach((n) => {
+        tempVec.fromBufferAttribute(position, n);
+        avg.add(tempVec);
+      });
+      avg.divideScalar(neighbors.size);
+      // Push away from the average to sharpen local detail.
+      const sharpened = vertex.clone().add(vertex.clone().sub(avg).multiplyScalar(strength));
+      temp.set(i, sharpened);
+    }
+
+    temp.forEach((vec, idx) => {
+      position.setXYZ(idx, vec.x, vec.y, vec.z);
+    });
+  }
+
   position.needsUpdate = true;
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
@@ -1154,6 +1190,11 @@ redoButton.addEventListener("click", () => {
 
 smoothButton.addEventListener("click", () => {
   applySmoothing(1);
+  pushHistory();
+});
+
+sharpenButton.addEventListener("click", () => {
+  applySharpening(1);
   pushHistory();
 });
 
