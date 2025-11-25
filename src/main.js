@@ -1080,7 +1080,7 @@ function applyMaterial() {
     meshMaterial.roughness = 0.28;
     meshMaterial.metalness = 0.06;
   } else if (state.material === "clay") {
-    meshMaterial.color.set(0xffc2ad);
+    meshMaterial.color.set(0xff8282);
     meshMaterial.roughness = 0.42;
     meshMaterial.metalness = 0.04;
   }
