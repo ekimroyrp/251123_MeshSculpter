@@ -700,23 +700,27 @@ function applySculpt(worldPoint, strengthOverride, affectedSet) {
         strokeModified = true;
       } else if (state.brush === "inflate") {
         normal.fromBufferAttribute(normals, i).normalize();
-        // Blend surface normal with radial direction to bulge out more than Sculpt.
-        radialDir.copy(vertex).sub(localPoint);
-        if (radialDir.lengthSq() > 1e-6) {
-          radialDir.normalize();
-          normal.addScaledVector(radialDir, 1.6).normalize();
+        // For Out, blend normal with radial to balloon; for In, stay on the inverted normal to avoid pinching.
+        const dispSign = Math.sign(strength || 1);
+        if (dispSign > 0) {
+          radialDir.copy(vertex).sub(localPoint);
+          if (radialDir.lengthSq() > 1e-6) {
+            radialDir.normalize();
+            normal.addScaledVector(radialDir, 1.6).normalize();
+          }
         }
         // Stronger inflation with a larger clamp so it visibly balloons.
+        const absStrength = Math.abs(strength);
         const radialBoost = Math.max(0, 1 - dist / brushSize);
         const maxStep = brushSize * 1.6;
         // Slightly non-linear falloff to keep the center punchier.
         const shapedInfluence = influence * influence;
         const delta = THREE.MathUtils.clamp(
-          shapedInfluence * strength * (3.0 + radialBoost * 3.5),
-          -maxStep,
+          shapedInfluence * absStrength * (3.0 + radialBoost * 3.5),
+          0,
           maxStep,
         );
-        vertex.addScaledVector(normal, delta);
+        vertex.addScaledVector(normal, delta * dispSign);
         position.setXYZ(i, vertex.x, vertex.y, vertex.z);
         affectedSet?.add(i);
         strokeModified = true;
