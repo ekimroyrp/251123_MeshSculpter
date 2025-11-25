@@ -15,6 +15,7 @@ const falloffCircle = document.getElementById("falloff-circle");
 const overlayDot = document.getElementById("brush-dot");
 const meshStats = document.getElementById("mesh-stats");
 const eraseButton = document.getElementById("erase-sculpt");
+const redoButton = document.getElementById("redo-sculpt");
 const smoothButton = document.getElementById("smooth-mesh");
 const subdivideButton = document.getElementById("subdivide-mesh");
 const undivideButton = document.getElementById("undivide-mesh");
@@ -183,6 +184,7 @@ let lastStrokePoint = null;
 let adjacencyMap = null;
 let strokeModified = false;
 const history = [];
+const redoStack = [];
 
 function buildSphereGeometry(level) {
   if (geometryCache.has(level)) {
@@ -339,6 +341,7 @@ function pushHistory() {
   if (!sculptMesh) return;
   if (history.length >= historyLimit) history.shift();
   history.push(snapshotGeometry());
+  redoStack.length = 0;
 }
 
 function updateMeshStats() {
@@ -1130,10 +1133,22 @@ resetButton.addEventListener("click", () => {
 
 eraseButton.addEventListener("click", () => {
   if (history.length <= 1) return;
-  history.pop();
+  const current = history.pop();
+  if (current) redoStack.push(current);
   const snapshot = history[history.length - 1];
   restoreGeometry(snapshot);
   updateOverlay(null);
+  updateMeshStats();
+});
+
+redoButton.addEventListener("click", () => {
+  if (!redoStack.length) return;
+  const snapshot = redoStack.pop();
+  if (!snapshot) return;
+  if (history.length >= historyLimit) history.shift();
+  history.push(snapshot);
+  restoreGeometry(snapshot);
+  updateOverlay(getIntersection());
   updateMeshStats();
 });
 
