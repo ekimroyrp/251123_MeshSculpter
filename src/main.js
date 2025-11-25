@@ -670,7 +670,7 @@ function applySculpt(worldPoint, strengthOverride, affectedSet) {
             avg.add(tempVec);
           });
           avg.divideScalar(neighbors.size);
-          const smoothStrength = Math.min(0.85, (strengthOverride ?? state.strengthDisplay) / 100);
+          const smoothStrength = Math.min(0.99, (strengthOverride ?? state.strengthDisplay) / 100);
           const blend = smoothStrength * influence;
           vertex.fromBufferAttribute(position, i);
           if (state.direction > 0) {
