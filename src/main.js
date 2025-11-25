@@ -1190,6 +1190,23 @@ function frameMesh() {
   controls.update();
 }
 
+function resetMesh() {
+  const geometry = buildSphereGeometry(state.resolution);
+  if (!sculptMesh || !wireframeMesh) {
+    sculptMesh = new THREE.Mesh(geometry, meshMaterial);
+    wireframeMesh = new THREE.Mesh(geometry, wireMaterial);
+    scene.add(sculptMesh);
+    scene.add(wireframeMesh);
+  } else {
+    sculptMesh.geometry.dispose();
+    sculptMesh.geometry = geometry;
+    wireframeMesh.geometry = geometry;
+  }
+  wireframeMesh.visible = state.wireframe;
+  adjacencyMap = buildAdjacency(geometry);
+  updateMeshStats();
+}
+
 function zoomToFit() {
   if (!sculptMesh || !sculptMesh.geometry.boundingSphere) {
     return;
@@ -1260,7 +1277,8 @@ subdivideButton.addEventListener("click", () => {
 
 undivideButton.addEventListener("click", () => {
   pushHistory();
-  applyUndivide();
+  resetMesh();
+  pushHistory();
   updateOverlay(getIntersection());
 });
 
