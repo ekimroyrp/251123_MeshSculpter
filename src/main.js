@@ -22,12 +22,10 @@ const exportButton = document.getElementById("export-obj");
 const historyLimit = 50;
 
 const ui = {
-  resolution: document.getElementById("resolution"),
   displacement: document.getElementById("displacement"),
   strength: document.getElementById("strength"),
   size: document.getElementById("size"),
   falloff: document.getElementById("falloff"),
-  resolutionValue: document.getElementById("resolution-value"),
   strengthValue: document.getElementById("strength-value"),
   sizeValue: document.getElementById("size-value"),
   falloffValue: document.getElementById("falloff-value"),
@@ -794,7 +792,6 @@ function animate() {
 animate();
 
 function updateSliderLabels() {
-  ui.resolutionValue.textContent = state.resolution;
   ui.strengthValue.textContent = state.strengthDisplay.toFixed(0);
   ui.sizeValue.textContent = state.sizeDisplay.toFixed(0);
   ui.falloffValue.textContent = state.falloffDisplay.toFixed(0);
@@ -1034,14 +1031,6 @@ function updateRangeFill(input) {
   input.style.setProperty("--val", `${pct}%`);
 }
 
-ui.resolution.addEventListener("input", (e) => {
-  state.resolution = parseInt(e.target.value, 10);
-  state.resolutionDisplay = state.resolution;
-  updateSliderLabels();
-  createMesh(state.resolution);
-  updateRangeFill(ui.resolution);
-});
-
 ui.displacement.addEventListener("change", (e) => {
   state.direction = e.target.checked ? -1 : 1;
   setDirectionText();
@@ -1081,7 +1070,6 @@ syncWireframeToggle();
 updateRangeFill(ui.strength);
 updateRangeFill(ui.size);
 updateRangeFill(ui.falloff);
-updateRangeFill(ui.resolution);
 
 let draggingPanel = false;
 const dragOffset = { x: 0, y: 0 };
