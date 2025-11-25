@@ -22,6 +22,7 @@ const subdivideButton = document.getElementById("subdivide-mesh");
 const undivideButton = document.getElementById("undivide-mesh");
 const zoomButton = document.getElementById("zoom-fit");
 const exportButton = document.getElementById("export-obj");
+const screenshotButton = document.getElementById("screenshot-btn");
 const historyLimit = 50;
 
 const ui = {
@@ -1254,4 +1255,18 @@ function exportOBJ() {
   URL.revokeObjectURL(url);
 }
 
+function exportScreenshot() {
+  if (!renderer || !renderer.domElement) return;
+  renderer.render(scene, camera);
+  const dataURL = renderer.domElement.toDataURL("image/png");
+  const link = document.createElement("a");
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  link.download = `meshsculpter-screenshot-${stamp}.png`;
+  link.href = dataURL;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
 exportButton.addEventListener("click", exportOBJ);
+screenshotButton.addEventListener("click", exportScreenshot);

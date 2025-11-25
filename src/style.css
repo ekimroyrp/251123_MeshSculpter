@@ -205,6 +205,16 @@ select {
   outline: none;
 }
 
+.mesh-stats-value {
+  font-size: 14px;
+  color: var(--text);
+  letter-spacing: 0.5px;
+  padding: 4px 6px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
 select:focus {
   border-color: var(--accent);
   box-shadow:
