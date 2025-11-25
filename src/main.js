@@ -20,6 +20,7 @@ const redoButton = document.getElementById("redo-sculpt");
 const smoothButton = document.getElementById("smooth-mesh");
 const subdivideButton = document.getElementById("subdivide-mesh");
 const undivideButton = document.getElementById("undivide-mesh");
+const zoomButton = document.getElementById("zoom-fit");
 const exportButton = document.getElementById("export-obj");
 const historyLimit = 50;
 
@@ -1162,8 +1163,34 @@ function frameMesh() {
   controls.update();
 }
 
+function zoomToFit() {
+  if (!sculptMesh || !sculptMesh.geometry.boundingSphere) {
+    return;
+  }
+  sculptMesh.geometry.computeBoundingSphere();
+  const sphere = sculptMesh.geometry.boundingSphere;
+  const center = sphere.center.clone();
+  const radius = Math.max(0.1, sphere.radius);
+
+  const vfov = THREE.MathUtils.degToRad(camera.fov);
+  const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+  const distV = radius / Math.tan(vfov / 2);
+  const distH = radius / Math.tan(hfov / 2);
+  const distance = Math.max(distV, distH) * 1.05; // slight padding
+
+  controls.target.copy(center);
+  camera.position.copy(center).add(new THREE.Vector3(0, 0, distance));
+  camera.lookAt(center);
+  controls.update();
+}
+
 resetButton.addEventListener("click", () => {
   frameMesh();
+  updateOverlay(getIntersection());
+});
+
+zoomButton.addEventListener("click", () => {
+  zoomToFit();
   updateOverlay(getIntersection());
 });
 
