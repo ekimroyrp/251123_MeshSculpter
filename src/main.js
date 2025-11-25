@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { OBJExporter } from "three/examples/jsm/exporters/OBJExporter.js";
+import { SimplifyModifier } from "three/examples/jsm/modifiers/SimplifyModifier.js";
 
 const canvasHost = document.getElementById("canvas-host");
 const panel = document.getElementById("panel");
@@ -543,22 +544,36 @@ function applySubdivision() {
 
 function applyUndivide() {
   if (!sculptMesh) return;
+  const positionAttr = sculptMesh.geometry.getAttribute("position");
+  if (!positionAttr) return;
+  const vertCount = positionAttr.count;
   const faces = sculptMesh.geometry.index
     ? sculptMesh.geometry.index.count / 3
-    : sculptMesh.geometry.attributes.position.count / 3;
+    : vertCount / 3;
   if (faces <= 2500) return;
-  // Prefer restoring a prior coarser snapshot to keep uniform triangulation.
-  const coarser = findCoarserSnapshot();
-  if (coarser) {
-    restoreGeometry(coarser);
-    return;
+
+  // Remove 50% of vertices (at least 1), but never more than the mesh has minus a small safety margin.
+  const removeCount = Math.min(Math.max(Math.floor(vertCount * 0.5), 1), Math.max(vertCount - 8, 0));
+  if (removeCount <= 0) return;
+
+  // Normalize geometry for the modifier: welded, indexed if possible.
+  const mergedInput = mergeVertices(sculptMesh.geometry.clone(), 1e-5);
+  const modifier = new SimplifyModifier();
+  const simplified = modifier.modify(mergedInput, removeCount);
+  const merged = mergeVertices(simplified, 1e-3);
+  merged.computeVertexNormals();
+  merged.computeBoundingSphere();
+  const p = merged.getAttribute("position");
+  p.setUsage(THREE.DynamicDrawUsage);
+  if (merged.index) {
+    merged.index.setUsage(THREE.DynamicDrawUsage);
+    merged.index.needsUpdate = true;
   }
-  const remeshed = remeshUniform(sculptMesh.geometry);
-  if (!remeshed) return;
+
   sculptMesh.geometry.dispose();
-  sculptMesh.geometry = remeshed;
-  wireframeMesh.geometry = remeshed;
-  adjacencyMap = buildAdjacency(remeshed);
+  sculptMesh.geometry = merged;
+  wireframeMesh.geometry = merged;
+  adjacencyMap = buildAdjacency(merged);
 }
 
 function applySculpt(worldPoint, strengthOverride, affectedSet) {
