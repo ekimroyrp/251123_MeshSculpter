@@ -52,10 +52,9 @@ const materialOptionsEls = Array.from(materialList.querySelectorAll(".dropdown-o
 
 const SIZE_MIN = 0.05;
 const SIZE_MAX = 0.8;
-const STRENGTH_MIN = 0.01;
-// Cap strength so the previous display value of 6 becomes the new maximum.
-// Old mapping: 0.01 -> 0.25 over 1..100; at display 6 that equals ~0.02212.
-const STRENGTH_MAX = 0.02212;
+const STRENGTH_MIN = 0.001;
+// Widen strength so higher slider values have a noticeable effect.
+const STRENGTH_MAX = 0.02;
 const FALLOFF_MIN = 0;
 const FALLOFF_MAX = 1;
 
