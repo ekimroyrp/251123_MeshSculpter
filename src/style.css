@@ -207,8 +207,9 @@ select {
 
 .mesh-stats-value {
   font-size: 14px;
-  color: var(--text);
+  color: var(--accent-strong);
   letter-spacing: 0.5px;
+  text-align: center;
   padding: 4px 6px;
   background: transparent;
   border: none;

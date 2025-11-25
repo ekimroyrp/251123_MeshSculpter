@@ -350,14 +350,14 @@ function pushHistory() {
 function updateMeshStats() {
   if (!meshStats) return;
   if (!sculptMesh || !sculptMesh.geometry) {
-    meshStats.textContent = "F: -- | V: --";
+    meshStats.textContent = "Faces: -- | Vertices: --";
     return;
   }
   const geometry = sculptMesh.geometry;
   const positionAttr = geometry.getAttribute("position");
   const verts = positionAttr ? positionAttr.count : 0;
   const faces = geometry.index ? geometry.index.count / 3 : Math.floor(verts / 3);
-  meshStats.textContent = `F: ${Math.round(faces)} | V: ${verts}`;
+  meshStats.textContent = `Faces: ${Math.round(faces)} | Vertices: ${verts}`;
 }
 
 function updateOverlay(hit) {
