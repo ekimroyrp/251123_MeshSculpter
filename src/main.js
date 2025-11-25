@@ -80,7 +80,7 @@ function displayToStrength(displayValue) {
 
 function twistDegrees(displayValue) {
   const t = (displayValue - 1) / 99;
-  return 1 + t * 359; // 1..360 degrees
+  return 1 + t * 44; // 1..45 degrees
 }
 
 function falloffToDisplay(falloff) {
