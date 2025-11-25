@@ -13,6 +13,7 @@ const overlay = document.getElementById("brush-overlay");
 const overlayCircle = document.getElementById("brush-circle");
 const falloffCircle = document.getElementById("falloff-circle");
 const overlayDot = document.getElementById("brush-dot");
+const meshStats = document.getElementById("mesh-stats");
 const eraseButton = document.getElementById("erase-sculpt");
 const smoothButton = document.getElementById("smooth-mesh");
 const subdivideButton = document.getElementById("subdivide-mesh");
@@ -232,6 +233,7 @@ function createMesh(level) {
   adjacencyMap = buildAdjacency(geometry);
   history.length = 0;
   pushHistory();
+  updateMeshStats();
 }
 
 createMesh(state.resolution);
@@ -320,6 +322,7 @@ function restoreGeometry(snapshot) {
   sculptMesh.geometry = geom;
   wireframeMesh.geometry = geom;
   adjacencyMap = buildAdjacency(geom);
+  updateMeshStats();
 }
 
 function findCoarserSnapshot() {
@@ -338,6 +341,19 @@ function pushHistory() {
   if (!sculptMesh) return;
   if (history.length >= historyLimit) history.shift();
   history.push(snapshotGeometry());
+}
+
+function updateMeshStats() {
+  if (!meshStats) return;
+  if (!sculptMesh || !sculptMesh.geometry) {
+    meshStats.textContent = "F: -- | V: --";
+    return;
+  }
+  const geometry = sculptMesh.geometry;
+  const positionAttr = geometry.getAttribute("position");
+  const verts = positionAttr ? positionAttr.count : 0;
+  const faces = geometry.index ? geometry.index.count / 3 : Math.floor(verts / 3);
+  meshStats.textContent = `F: ${Math.round(faces)} | V: ${verts}`;
 }
 
 function updateOverlay(hit) {
@@ -540,6 +556,7 @@ function applySubdivision() {
   wireframeMesh.geometry = merged;
   adjacencyMap = buildAdjacency(merged);
   pushHistory();
+  updateMeshStats();
 }
 
 function applyUndivide() {
@@ -552,8 +569,8 @@ function applyUndivide() {
     : vertCount / 3;
   if (faces <= 2500) return;
 
-  // Remove 50% of vertices (at least 1), but never more than the mesh has minus a small safety margin.
-  const removeCount = Math.min(Math.max(Math.floor(vertCount * 0.5), 1), Math.max(vertCount - 8, 0));
+  // Remove 75% of vertices (at least 1), but never more than the mesh has minus a small safety margin.
+  const removeCount = Math.min(Math.max(Math.floor(vertCount * 0.75), 1), Math.max(vertCount - 8, 0));
   if (removeCount <= 0) return;
 
   // Normalize geometry for the modifier: welded, indexed if possible.
@@ -574,6 +591,7 @@ function applyUndivide() {
   sculptMesh.geometry = merged;
   wireframeMesh.geometry = merged;
   adjacencyMap = buildAdjacency(merged);
+  updateMeshStats();
 }
 
 function applySculpt(worldPoint, strengthOverride, affectedSet) {
@@ -1128,6 +1146,7 @@ eraseButton.addEventListener("click", () => {
   const snapshot = history[history.length - 1];
   restoreGeometry(snapshot);
   updateOverlay(null);
+  updateMeshStats();
 });
 
 smoothButton.addEventListener("click", () => {

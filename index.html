@@ -7,6 +7,26 @@
   </head>
   <body>
     <div id="app">
+      <div
+        id="mesh-stats"
+        style="
+          position: fixed;
+          top: 10px;
+          left: 10px;
+          z-index: 5;
+          padding: 6px 10px;
+          border-radius: 8px;
+          background: rgba(0, 0, 0, 0.45);
+          color: #f4f6fb;
+          font-family: 'Inter', system-ui, -apple-system, sans-serif;
+          font-size: 12px;
+          letter-spacing: 0.2px;
+          pointer-events: none;
+          user-select: none;
+        "
+      >
+        F: -- | V: --
+      </div>
       <div id="canvas-host"></div>
       <svg id="brush-overlay" aria-hidden="true">
         <circle id="brush-circle" />
